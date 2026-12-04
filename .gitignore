@@ -1,0 +1,16 @@
+# Godot 4 generated imports & cache
+.godot/
+*.translation
+
+# Android build intermediates & signing secrets (never commit keys!)
+*.keystore
+*.jks
+*.keystore.properties
+android/build/
+
+# Temporary visual test outputs (keep committed curated proofs if desired)
+scratch/
+*.log
+*.tmp
+*.apk
+*.idsig

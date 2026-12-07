@@ -1105,18 +1105,18 @@
           const ix = input.x, iy = input.y;
           const mag = hyp(ix, iy);
           const carrying = b.owner === p;
-          const sprintBoost = input.sprint ? (carrying ? 1.24 : 1.30) : 1.0;
+          const sprintBoost = input.sprint ? (carrying ? 1.32 : 1.40) : (carrying ? 0.84 : 0.88);
           if (mag > 0.13) {
             const sp = p.baseSpeed * this.staminaMul(p) * sprintBoost * clamp(mag, 0.35, 1);
             const cur = hyp(p.vx, p.vy);
             const dot = cur > 0.5 ? (p.vx * (ix / mag) + p.vy * (iy / mag)) / cur : 1;
-            const agi = 0.85 + 0.30 * p.tecMul;
-            const turnK = (dot < -0.2 ? 4.4 : dot < 0.5 ? 6.8 : 10.5) * agi;
+            const agi = 0.88 + 0.32 * p.tecMul;
+            const turnK = (dot < -0.2 ? 5.2 : dot < 0.5 ? 7.6 : 11.5) * agi;
             p.vx += (ix / mag * sp - p.vx) * Math.min(1, dt * turnK);
             p.vy += (iy / mag * sp - p.vy) * Math.min(1, dt * turnK);
             const wantF = Math.atan2(iy, ix);
             const df = normAng(wantF - p.facing);
-            const rate = (9.5 + cur * 0.65) * agi;
+            const rate = (10.5 + cur * 0.70) * agi;
             p.facing = normAng(p.facing + clamp(df, -rate * dt, rate * dt));
           } else {
             p.vx *= Math.exp(-10 * dt); p.vy *= Math.exp(-10 * dt);
@@ -1813,32 +1813,35 @@
           return;
         }
 
-        // Logical distribution: throw/roll quickly to an unmarked fullback/CB, or drop-kick long upfield!
-        if (p.holdTimer > (p.holdBall || 1.25)) {
-          const shortMate = this.bestPass(p, false);
-          let shortSafe = false;
-          if (shortMate) {
-            const nearOpp = this.nearestOpponent(shortMate, 10).d;
-            if (nearOpp > 6.0) shortSafe = true;
+        // Logical distribution: roll/throw accurately on the ground to an open defender, or target a midfielder/striker!
+        if (p.holdTimer > (p.holdBall || 1.15)) {
+          let shortMate = null, bestSc = -1e9;
+          for (const q of this.players) {
+            if (q.team !== p.team || q === p || q.off) continue;
+            const dist = hyp(q.x - p.x, q.y - p.y);
+            if (dist < 8 || dist > 32) continue;
+            const oppD = this.nearestOpponent(q, 12).d;
+            const sc = Math.min(oppD, 12) * 1.4 - Math.abs(dist - 19) * 0.15;
+            if (oppD > 4.2 && sc > bestSc) { bestSc = sc; shortMate = q; }
           }
-          if (shortSafe && Math.random() < 0.62) {
-            // Quick accurate overarm throw / roll out to open defender!
+          if (shortMate && Math.random() < 0.80) {
+            // Crisp ground roll / overarm throw straight to open teammate's feet!
             p.throwAnim = 0.45;
-            this.pass(p, shortMate, 0.04, false, 0.65);
+            this.pass(p, shortMate, 0.03, false, 0.68);
           } else {
             const longMate = this.bestPass(p, true);
             if (longMate) {
               const dx = longMate.x - p.x, dy = longMate.y - p.y, dist = hyp(dx, dy) || 1;
-              const ang = Math.atan2(dy, dx) + rnd(-0.06, 0.06);
-              const sp = clamp(18 + dist * 0.18, 20, 27);
+              const ang = Math.atan2(dy, dx) + rnd(-0.04, 0.04);
+              const sp = clamp(16 + dist * 0.22, 18, 26);
               p.facing = ang;
-              this.kick(p, Math.cos(ang) * sp, Math.sin(ang) * sp, 7.2, {
-                kind: 'cross', z: 0.6, cool: 0.7, lastPasser: p, passTarget: longMate
+              this.kick(p, Math.cos(ang) * sp, Math.sin(ang) * sp, 6.2, {
+                kind: 'cross', z: 0.6, cool: 0.75, lastPasser: p, passTarget: longMate
               });
             } else {
               b.owner = null;
               b.x = p.x + d * 0.6; b.y = p.y; b.z = 0.6;
-              b.vx = d * 25; b.vy = rnd(-6, 6); b.vz = 7.4;
+              b.vx = d * 24; b.vy = rnd(-4, 4); b.vz = 6.4;
               b.lastTouch = p; b.lastTouchHow = 'foot';
             }
           }
@@ -2189,17 +2192,18 @@
             }
 
             const heavy = (!best.isGK && q < 0.58) ? clamp((0.58 - q) / 0.30, 0, 0.75) : 0;
-            b.owner = best; b.vx = 0; b.vy = 0; b.vz = 0; b.z = F.ballR;
-            b.lastTouch = best; b.lastTouchHow = 'foot';
+            b.owner = best; b.vx = 0; b.vy = 0; b.vz = 0;
+            b.z = highBall ? 1.08 : F.ballR;
+            b.lastTouch = best; b.lastTouchHow = highBall ? 'chest' : 'foot';
             best.touchHeavy = heavy;
-            best.receive = 0.26;
+            best.receive = highBall ? 0.44 : 0.28;
             best.receiveHigh = highBall;
             if (best.isGK) best.feetOnly = (this.intentionalBackpass === best.team);
             this.restartUntouched = null;
             this.lastPasser = null; this.passTarget = null;
             this.offsideFlag = null; this.offsideTeamList = null;
             best.holdTimer = 0;
-            best.firstTouch = 0.10;
+            best.firstTouch = highBall ? 0.22 : 0.12;
             if (best.team === this.userTeam) this.controlled = best.idx;
           }
         }
@@ -2851,22 +2855,24 @@
     }
 
     // ---------------- User Controls: Crisp Directional Passing, Through, Lob/Cross, Shoot & Slide ----------------
-    findPassMateInCone(p, ax, ay, maxDist) {
+    findPassMateInCone(p, ax, ay, maxDist, power) {
       const l = hyp(ax, ay) || 1;
       const ux = ax / l, uy = ay / l;
+      const wantDist = power != null ? (7 + power * 28) : 18;
       let best = null, bestScore = -1e9;
       for (const q of this.players) {
         if (q.team !== p.team || q === p || q.off) continue;
-        if (q.isGK && (ux * this.dir[p.team]) > -0.3) continue; // only pass to GK if aiming clearly backward!
+        if (q.isGK && (ux * this.dir[p.team]) > -0.35) continue;
         const dx = q.x - p.x, dy = q.y - p.y;
         const dist = hyp(dx, dy);
         if (dist < 1.8 || dist > maxDist) continue;
         const dot = (dx * ux + dy * uy) / dist;
-        if (dot < 0.25) continue; // 75° half-angle cone around stick direction so passes reliably lock onto teammates!
+        if (dot < 0.22) continue;
         let op = 1e9;
         for (const o of this.players) if (o.team !== p.team && !o.off) op = Math.min(op, hyp(o.x - q.x, o.y - q.y));
         const offPen = (!this.noOffside && this.offsideCheck(p, q)) ? -3.0 : 0;
-        const score = dot * 5.8 + Math.min(op, 10) * 0.16 - dist * 0.04 + offPen;
+        const distFit = -Math.abs(dist - wantDist) * 0.085;
+        const score = dot * 6.4 + Math.min(op, 10) * 0.14 + distFit + offPen;
         if (score > bestScore) { bestScore = score; best = q; }
       }
       return best;
@@ -2890,35 +2896,34 @@
       if (this.state === 'shootout') { this.pso.timer = 0; return true; }
       const p = this.claimNearbyForAction();
       if (!p || p.kickCool > 0) return false;
-      const pw = clamp(power == null ? 0.62 : power, 0.30, 1);
+      const pw = clamp(power == null ? 0.58 : power, 0.25, 1);
 
-      if (ax != null && ay != null && hyp(ax, ay) > 0.22) {
-        const best = this.findPassMateInCone(p, ax, ay, 42);
+      if (ax != null && ay != null && hyp(ax, ay) > 0.20) {
+        const best = this.findPassMateInCone(p, ax, ay, 46, pw);
         if (best) {
-          this.pass(p, best, 0.05, false, pw);
+          this.pass(p, best, 0.03, false, pw);
           return true;
         }
-        // Fallback: wider search if stick pointed slightly off-cone
+        // Fallback: ALWAYS pick closest teammate in the stick's half-plane so pass reaches a teammate!
         const l = hyp(ax, ay) || 1;
         const ux = ax / l, uy = ay / l;
         let alt = null, altSc = -1e9;
         for (const q of this.players) {
           if (q.team !== p.team || q === p || q.isGK || q.off) continue;
           const dx = q.x - p.x, dy = q.y - p.y, dd = hyp(dx, dy) || 1;
-          if (dd > 38) continue;
+          if (dd > 44) continue;
           const dot = (dx * ux + dy * uy) / dd;
-          if (dot > -0.1 && dot * 3 - dd * 0.05 > altSc) { altSc = dot * 3 - dd * 0.05; alt = q; }
+          const sc = dot * 4.5 - dd * 0.05;
+          if (sc > altSc) { altSc = sc; alt = q; }
         }
         if (alt) {
-          this.pass(p, alt, 0.07, false, pw);
+          this.pass(p, alt, 0.04, false, pw);
           return true;
         }
-        this.passInto(p, p.x + ux * (8 + pw * 20), p.y + uy * (8 + pw * 20), pw, false, false);
-        return true;
       }
 
-      const mate = this.bestPass(p, pw > 0.80);
-      if (mate) { this.pass(p, mate, 0.06, false, pw); return true; }
+      const mate = this.bestPass(p, pw > 0.72);
+      if (mate) { this.pass(p, mate, 0.04, false, pw); return true; }
       return false;
     }
 

@@ -50,44 +50,51 @@
     }
 
     function glassPanel(x, y, w, h, accent) {
-      roundRect(ctx, x, y, w, h, 6 * s);
-      const gr = ctx.createLinearGradient(x, y, x, y + h);
-      gr.addColorStop(0, 'rgba(11,20,38,0.92)');
-      gr.addColorStop(1, 'rgba(5,10,22,0.94)');
+      roundRect(ctx, x, y, w, h, 8 * s);
+      const gr = ctx.createLinearGradient(x, y, x + w, y + h);
+      gr.addColorStop(0, 'rgba(12,18,32,0.88)');
+      gr.addColorStop(1, 'rgba(8,12,24,0.94)');
       ctx.fillStyle = gr;
       ctx.fill();
-      ctx.strokeStyle = accent || 'rgba(140,185,255,0.45)';
-      ctx.lineWidth = 1.5 * s;
+      ctx.strokeStyle = accent || 'rgba(0,230,160,0.45)';
+      ctx.lineWidth = 1.6 * s;
       ctx.stroke();
     }
 
     ctx.save();
     ctx.textBaseline = 'middle';
 
-    // ---- 1. Broadcast Scorebug (Top-Left: Team A + Score + Team B + Clock + Stoppage Time) ----
-    const sbX = 16 * s, sbY = 12 * s, sbW = 366 * s, sbH = 44 * s;
-    glassPanel(sbX, sbY, sbW, sbH, 'rgba(130,180,255,0.52)');
-    flagBadge(sbX + 8 * s, sbY + 10 * s, 28 * s, 24 * s, ta, kits[0]);
+    // ---- 1. Modern Broadcast Scorebug (EA FC / eFootball Style with Team Accent Bars & Neon Clock) ----
+    const sbX = 16 * s, sbY = 12 * s, sbW = 372 * s, sbH = 44 * s;
+    glassPanel(sbX, sbY, sbW, sbH, 'rgba(255,255,255,0.22)');
+    // Team color side bars
+    ctx.fillStyle = (kits[0] && kits[0].shirt) || ta.shirt;
+    roundRect(ctx, sbX + 2 * s, sbY + 4 * s, 5 * s, sbH - 8 * s, 2.5 * s); ctx.fill();
+    flagBadge(sbX + 12 * s, sbY + 10 * s, 26 * s, 24 * s, ta, kits[0]);
     ctx.fillStyle = '#ffffff'; ctx.font = font('800', 16 * s); ctx.textAlign = 'left';
-    ctx.fillText(ta.abbr, sbX + 42 * s, sbY + sbH / 2 + 1 * s);
+    ctx.fillText(ta.abbr, sbX + 44 * s, sbY + sbH / 2 + 1 * s);
 
-    // Centre score pill
-    const scX = sbX + 88 * s, scW = 78 * s;
-    roundRect(ctx, scX, sbY + 5 * s, scW, sbH - 10 * s, 4 * s);
-    ctx.fillStyle = '#ffd54f'; ctx.fill();
-    ctx.fillStyle = '#091020'; ctx.font = font('900', 21 * s); ctx.textAlign = 'center';
+    // Centre neon-emerald score pill
+    const scX = sbX + 92 * s, scW = 78 * s;
+    roundRect(ctx, scX, sbY + 5 * s, scW, sbH - 10 * s, 6 * s);
+    const scGr = ctx.createLinearGradient(scX, sbY, scX, sbY + sbH);
+    scGr.addColorStop(0, '#00e699'); scGr.addColorStop(1, '#00b377');
+    ctx.fillStyle = scGr; ctx.fill();
+    ctx.fillStyle = '#06121c'; ctx.font = font('900', 21 * s); ctx.textAlign = 'center';
     ctx.fillText(m.score[0] + ' - ' + m.score[1], scX + scW / 2, sbY + sbH / 2 + 1 * s);
 
     ctx.fillStyle = '#ffffff'; ctx.font = font('800', 16 * s); ctx.textAlign = 'left';
     ctx.fillText(tb.abbr, scX + scW + 8 * s, sbY + sbH / 2 + 1 * s);
-    flagBadge(scX + scW + 52 * s, sbY + 10 * s, 28 * s, 24 * s, tb, kits[1]);
+    flagBadge(scX + scW + 52 * s, sbY + 10 * s, 26 * s, 24 * s, tb, kits[1]);
+    ctx.fillStyle = (kits[1] && kits[1].shirt) || tb.shirt;
+    roundRect(ctx, scX + scW + 82 * s, sbY + 4 * s, 5 * s, sbH - 8 * s, 2.5 * s); ctx.fill();
 
     // Divider + Period & Match Clock
-    const clkX = scX + scW + 88 * s;
+    const clkX = scX + scW + 94 * s;
     ctx.fillStyle = 'rgba(255,255,255,0.18)';
     ctx.fillRect(clkX, sbY + 7 * s, 1.5 * s, sbH - 14 * s);
     const pLbl = m.state === 'shootout' ? 'PEN' : m.extraTime ? (m.half === 3 ? 'ET1' : 'ET2') : (m.half === 1 ? '1H' : '2H');
-    ctx.fillStyle = '#8fd0ff'; ctx.font = font('bold', 12 * s); ctx.textAlign = 'left';
+    ctx.fillStyle = '#00e699'; ctx.font = font('bold', 11 * s); ctx.textAlign = 'left';
     ctx.fillText(pLbl, clkX + 8 * s, sbY + 14 * s);
     ctx.fillStyle = '#ffffff'; ctx.font = font('bold', 16 * s);
     ctx.fillText(m.matchClockText().slice(0, 5), clkX + 8 * s, sbY + 31 * s);
@@ -95,8 +102,8 @@
     // Stoppage Time Badge (+2', +3'...)
     if (m.stoppageAnnounced > 0 && m.state === 'play') {
       const stX = sbX + sbW + 6 * s;
-      glassPanel(stX, sbY + 6 * s, 44 * s, 32 * s, '#ffd54f');
-      ctx.fillStyle = '#ffd54f'; ctx.font = font('900', 15 * s); ctx.textAlign = 'center';
+      glassPanel(stX, sbY + 6 * s, 44 * s, 32 * s, '#00e699');
+      ctx.fillStyle = '#00e699'; ctx.font = font('900', 15 * s); ctx.textAlign = 'center';
       ctx.fillText('+' + m.stoppageAnnounced + "'", stX + 22 * s, sbY + 22 * s);
     }
 

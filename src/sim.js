@@ -2461,7 +2461,7 @@
       this.offsideFlag = null; this.offsideTeamList = null;
       this.intentionalBackpass = null;
       this.state = 'restart';
-      this.stateTimer = kind === 'penalty' ? 2.1 : kind === 'freekick' ? 1.8 : 1.5;
+      this.stateTimer = (team === this.userTeam) ? 3.8 : (kind === 'penalty' ? 2.1 : kind === 'freekick' ? 1.8 : 1.5);
       this.restartInfo = { kind, team, x, y, indirect: !!indirect, taker: null, aimX: null, aimY: null };
       this.noOffside = (kind === 'throwin' || kind === 'corner' || kind === 'goalkick' || kind === 'penalty');
 
@@ -2518,17 +2518,39 @@
             }
           }
         } else if (kind === 'goalkick') {
-          taker.x = x + Math.sign(x || 1) * 1.3; taker.y = y;
+          taker.x = x - dAtt * 1.4; taker.y = y;
+          taker.vx = 0; taker.vy = 0;
           taker.facing = dAtt > 0 ? 0 : Math.PI;
-          // Law 16: Opponents must remain outside the penalty area until ball is kicked!
+          // Law 16: Spread ALL 21 other players cleanly across the pitch!
+          // Opponents strictly OUTSIDE the 18-yard penalty area (at least 20m from goal line)!
           for (const q of this.players) {
             if (q.off || q === taker) continue;
-            if (q.team !== team && Math.abs(q.x - (-dAtt * F.HL)) < F.penDepth + 1.5 && Math.abs(q.y) < F.penHalf + 1) {
-              q.walkTarget = { x: -dAtt * (F.HL - F.penDepth - 3.0), y: clamp(q.y, -18, 18) };
-              q.x = q.walkTarget.x;
-            } else if (q.team === team && (q.role === 'CB' || q.role === 'LB' || q.role === 'RB')) {
-              // Defenders offer short goal-kick options wide of the 6-yard box!
-              q.walkTarget = { x: -dAtt * (F.HL - 12), y: q.fy * 24 };
+            q.vx = 0; q.vy = 0;
+            if (q.isGK) {
+              q.x = dAtt * (F.HL - 2.5); q.y = 0;
+              q.walkTarget = { x: q.x, y: q.y };
+              continue;
+            }
+            if (q.team !== team) {
+              // Opponents spread from outside the box (-dAtt * 30) back toward their own half
+              const baseDist = (q.role === 'ST' || q.role === 'LW' || q.role === 'RW') ? 22
+                : (q.role === 'AM' || q.role === 'CM' || q.role === 'DM') ? 38 : 62;
+              q.x = clamp(-dAtt * (F.HL - baseDist), -F.HL + 8, F.HL - 8);
+              q.y = clamp(q.fy * 24, -24, 24);
+              q.facing = Math.atan2(y - q.y, x - q.x);
+              q.walkTarget = { x: q.x, y: q.y };
+            } else {
+              // Teammates spread wide for short & long goal-kick options — NEVER crowding the goal!
+              let gxPos, gyPos;
+              if (q.role === 'CB') { gxPos = -dAtt * (F.HL - 14.5); gyPos = (q.fy >= 0 ? 1 : -1) * 14.5; }
+              else if (q.role === 'LB' || q.role === 'RB') { gxPos = -dAtt * (F.HL - 25); gyPos = (q.fy >= 0 ? 1 : -1) * 26; }
+              else if (q.role === 'DM' || q.role === 'CM') { gxPos = -dAtt * (F.HL - 38); gyPos = clamp(q.fy * 22, -20, 20); }
+              else if (q.role === 'AM' || q.role === 'LW' || q.role === 'RW') { gxPos = dAtt * 4; gyPos = clamp(q.fy * 24, -24, 24); }
+              else { gxPos = dAtt * 16; gyPos = clamp(q.fy * 16, -14, 14); }
+              q.x = clamp(gxPos, -F.HL + 8, F.HL - 8);
+              q.y = gyPos;
+              q.facing = dAtt > 0 ? 0 : Math.PI;
+              q.walkTarget = { x: q.x, y: q.y };
             }
           }
         } else if (kind === 'penalty') {
@@ -2765,9 +2787,13 @@
       this.pending = null;
       const concede = this.goalTeam === 0 ? 1 : 0;
       this.resetPositions(concede, true);
+      this.ball.x = 0; this.ball.y = 0; this.ball.z = F.ballR;
+      this.ball.vx = 0; this.ball.vy = 0; this.ball.vz = 0;
+      this.ball.owner = null;
       this.state = 'kickoff';
-      this.stateTimer = 1.3;
+      this.stateTimer = 1.6;
       this.restartInfo = null;
+      this.syncPrevState();
     }
 
     startSecondHalf() {
@@ -2856,16 +2882,32 @@
       if (this.state === 'restart') return this.userRestartAction('pass', power, ax, ay);
       const p = this.claimNearbyForAction();
       if (!p || p.kickCool > 0) return false;
-      const pw = clamp(power == null ? 0.72 : power, 0.35, 1);
+      const pw = clamp(power == null ? 0.65 : power, 0.28, 1);
+      const lofted = pw >= 0.58; // Hold THRU -> Lofted Through Ball (ثرو مرتفع); Tap -> Ground Through Ball (ثرو عادي)
+      const d = this.dir[p.team];
       if (ax != null && ay != null && hyp(ax, ay) > 0.22) {
-        const mate = this.findPassMateInCone(p, ax, ay, 44);
-        if (mate) { this.pass(p, mate, 0.07, true, pw); return true; }
+        const mate = this.findPassMateInCone(p, ax, ay, lofted ? 50 : 42);
+        if (mate) {
+          if (lofted) {
+            this.passInto(p, clamp(mate.x + mate.vx * 0.75 + d * (6 + pw * 6), -F.HL + 2, F.HL - 2), clamp(mate.y + mate.vy * 0.5, -F.HW + 2, F.HW - 2), pw, true, true);
+          } else {
+            this.pass(p, mate, 0.06, true, pw);
+          }
+          return true;
+        }
         const l = hyp(ax, ay) || 1;
-        this.passInto(p, p.x + (ax / l) * (11 + pw * 22), p.y + (ay / l) * (11 + pw * 22), pw, true, false);
+        this.passInto(p, p.x + (ax / l) * (11 + pw * 24), p.y + (ay / l) * (11 + pw * 24), pw, true, lofted);
         return true;
       }
       const mate = this.bestThrough(p);
-      if (mate) { this.pass(p, mate, 0.08, true, pw); return true; }
+      if (mate) {
+        if (lofted) {
+          this.passInto(p, clamp(mate.x + d * (7 + pw * 6), -F.HL + 2, F.HL - 2), mate.y, pw, true, true);
+        } else {
+          this.pass(p, mate, 0.07, true, pw);
+        }
+        return true;
+      }
       return this.userPass(pw, ax, ay);
     }
 

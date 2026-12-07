@@ -304,12 +304,61 @@
     return Math.max(0, Math.min(1, (vol == null ? 1 : vol) * commVol));
   }
 
+  const AR_PHRASES = {
+    goal: ['جوووول! هدف رائع في الشباك!', 'يا الله! هدف عالمي لا يصد ولا يرد!', 'هدف! الكرة تعانق الشباك والمدرجات تنفجر!'],
+    save: ['يا سلام على التصدي! حارس عملاق!', 'تصدى لها ببراعة! إنقاذ تاريخي!'],
+    woodwork: ['في العارضة! يا للأسف كادت أن تكون هدفاً!', 'القائم يمنع هدفاً محققاً!'],
+    corner: ['ركلة ركنية خطيرة الآن!', 'إلى ركلة ركنية من الجهة الجانبية!'],
+    goalkick: ['ضربة مرمى للحارس!', 'تخرج الكرة إلى ضربة مرمى!'],
+    throwin: ['رمية تماس!', 'الكرة تخرج إلى رمية تماس!'],
+    freekick: ['خطأ وركلة حرة مباشرة!', 'صافرة الحكم! ركلة حرة!'],
+    penalty: ['ركلة جزاء! الحكم يشير إلى نقطة الجزاء!', 'ضربة جزاء حاسمة في منطقة الجزاء!'],
+    offside: ['تسلل! الراية مرفوعة من الحكم المساعد!'],
+    yellow: ['بطاقة صفراء مستحقة!'],
+    red: ['بطاقة حمراء! طرد مباشر من الملعب!'],
+    kickoff: ['صافرة البداية! انطلقت المباراة!'],
+    halftime: ['نهاية الشوط الأول! استراحة قصيرة!'],
+    fulltime: ['صافرة النهاية! انتهت المباراة!'],
+    shoot: ['تسديدة قوية نحو المرمى!', 'يصوب كرة صاروخية!'],
+    tackle: ['تدخل رائع واستخلاص نظيف للكرة!'],
+    header: ['ضربة رأسية خطيرة!']
+  };
+  let arVoice = null;
+  function pickArVoice() {
+    if (arVoice || typeof speechSynthesis === 'undefined') return arVoice;
+    try {
+      const vs = speechSynthesis.getVoices() || [];
+      arVoice = vs.find(v => /^ar[-_]EG/i.test(v.lang)) || vs.find(v => /^ar/i.test(v.lang)) || null;
+    } catch (e) {}
+    return arVoice;
+  }
+
   function say(name, vol, force) {
     if (muted || commVol <= 0.02) return false;
     if (name.indexOf('poss_') === 0) return sayPossession(name.slice(5), vol);
     const t = nowMs();
     if (!force && t < voiceEnd) return false;
     if (force) stopVoice();
+
+    // Prefer Android's natural Google Arabic TTS voice over robotic espeak OGGs when available
+    const phrases = AR_PHRASES[name];
+    if (phrases && typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') {
+      try {
+        if (force) speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(phrases[Math.floor(Math.random() * phrases.length)]);
+        const v = pickArVoice();
+        if (v) u.voice = v;
+        u.lang = (v && v.lang) || 'ar-EG';
+        u.rate = name === 'goal' ? 1.15 : 1.05;
+        u.pitch = name === 'goal' ? 1.12 : 1.0;
+        u.volume = clampVol(vol);
+        speechSynthesis.speak(u);
+        voiceEnd = t + 2400;
+        duck(2.2);
+        return true;
+      } catch (e) {}
+    }
+
     const list = listFor(name);
     if (!list || !list.length) return false;
     let i = Math.floor(Math.random() * list.length);

@@ -230,13 +230,14 @@
 
   function isUserAttacking(m) {
     if (!m) return false;
+    if (m.state === 'kickoff') return true;
     if (m.state === 'restart' && m.restartInfo) return m.restartInfo.team === m.userTeam;
     if (m.state === 'shootout' && m.pso) return m.pso.team === m.userTeam;
     if (m.ball.owner && m.ball.owner.team === m.userTeam) return true;
-    // Also treat incoming pass to user team or loose ball right at user's feet (<1.9m) as attacking!
-    if (!m.ball.owner && m.passTarget && m.passTarget.team === m.userTeam && m.passAge < 1.8) return true;
+    // Treat incoming pass to user team or loose ball near user's feet (<3.4m) as attacking!
+    if (!m.ball.owner && m.passTarget && m.passTarget.team === m.userTeam && m.passAge < 2.2) return true;
     const up = m.userPlayer();
-    if (!m.ball.owner && up && Math.hypot(up.x - m.ball.x, up.y - m.ball.y) < 1.9 && m.ball.z < 1.65) return true;
+    if (!m.ball.owner && up && Math.hypot(up.x - m.ball.x, up.y - m.ball.y) < 3.4 && m.ball.z < 2.4) return true;
     return false;
   }
 
@@ -245,6 +246,10 @@
     if (!m || !S.ui) return;
     for (const b of S.ui.buttons) if (b.id === id) { b.pressed = 0.22; b.held = true; }
     if (id === 'sprint') { S.ui.sprint = true; return; }
+    if (m.state === 'kickoff' && (id === 'pass' || id === 'through' || id === 'lob' || id === 'shoot')) {
+      m.executeKickoff();
+      return;
+    }
 
     const attacking = isUserAttacking(m);
     if (attacking) {
@@ -288,15 +293,15 @@
     }
     if (S.charge && S.charge.id === id) {
       const held = Math.max(0, (nowMs() - S.charge.t) / 1000);
-      const pw = clamp(0.42 + held * 1.15, 0.35, 1.0);
+      const pw = clamp(0.28 + held * 1.10, 0.25, 1.0);
       const sx = S.ui ? S.ui.dirx : 0;
       const sy = S.ui ? S.ui.diry : 0;
       S.charge = null;
       if (m) {
         const fired = executeAttackAction(m, id, pw, sx, sy);
         if (!fired) {
-          // Store in 380ms One-Touch Input Buffer so early taps before receiving a pass fire on first touch!
-          S.buffer = { id, pw, sx, sy, expires: nowMs() + 380 };
+          // Store in 450ms One-Touch Input Buffer so early taps before receiving a pass fire on first touch!
+          S.buffer = { id, pw, sx, sy, expires: nowMs() + 450 };
         }
       }
     }

@@ -67,6 +67,14 @@
       }
 
       // Natural organic mottling & goalmouth/centre wear
+      // Subtle cross-cut stadium checkerboard mowing sheen (broadcast turf depth!)
+      const hStripes = 12, sh = h / hStripes;
+      for (let i = 0; i < hStripes; i++) {
+        if (i % 2 === 0) {
+          x.fillStyle = 'rgba(255,255,255,0.032)';
+          x.fillRect(0, i * sh, w, sh);
+        }
+      }
       for (let i = 0; i < 80; i++) {
         const px = Math.random() * w, py = Math.random() * h, r = 36 + Math.random() * 160;
         const g4 = x.createRadialGradient(px, py, 0, px, py, r);
@@ -1090,9 +1098,18 @@
       scene.add(rain);
     }
 
-    ballMesh = new T.Mesh(new T.SphereGeometry(F.ballR, 16, 12), new T.MeshPhongMaterial({ map: ballTexture(m.ballStyle || 0), shininess: 28 }));
+    ballMesh = new T.Mesh(new T.SphereGeometry(F.ballR, 16, 12), new T.MeshPhongMaterial({ map: ballTexture(m.ballStyle || 0), shininess: 32, specular: new T.Color(0x404550) }));
     ballMesh.castShadow = true;
     scene.add(ballMesh);
+    if (!blobTex) blobTex = contactTexture();
+    const ballShadow = new T.Mesh(
+      new T.PlaneGeometry(0.46, 0.46),
+      new T.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: 0.62, depthWrite: false })
+    );
+    ballShadow.rotation.x = -Math.PI / 2;
+    ballShadow.position.y = 0.018;
+    ballMesh.userData.shadow = ballShadow;
+    scene.add(ballShadow);
 
     offsideLine = new T.Mesh(new T.BoxGeometry(0.14, 0.02, F.HW * 2),
       new T.MeshBasicMaterial({ color: 0xff2f4a, transparent: true, opacity: 0.95 }));
@@ -1481,6 +1498,14 @@
         ballMesh.position.set(gx + Math.cos(hd) * 0.36, 1.12, -(gy + Math.sin(hd) * 0.36));
       } else {
         ballMesh.position.set(bx, Math.max(F.ballR, bz), -by);
+      }
+      const bSh = ballMesh.userData.shadow;
+      if (bSh) {
+        const alt = Math.max(0, ballMesh.position.y - F.ballR);
+        const sc = Math.max(0.38, 1.0 - alt * 0.13);
+        bSh.position.set(ballMesh.position.x, 0.018, ballMesh.position.z);
+        bSh.scale.set(sc, sc, 1);
+        bSh.material.opacity = Math.max(0.14, 0.62 - alt * 0.09);
       }
       const bSpd = Math.hypot(b.vx, b.vy);
       if (bSpd > 0.08) {

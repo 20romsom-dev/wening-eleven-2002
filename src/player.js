@@ -464,7 +464,7 @@
       parse.tex.anisotropy = 4;
     }
     if (!parse.kitMat) {
-      const km = new T.MeshPhongMaterial({ vertexColors: true, shininess: 18, specular: new T.Color(0x22262e) });
+      const km = new T.MeshPhongMaterial({ vertexColors: true, shininess: 24, specular: new T.Color(0x303846) });
       km.onBeforeCompile = (sh) => {
         sh.vertexShader = 'attribute vec3 kitA;\nattribute vec3 kitB;\nattribute float kitT;\n' +
           sh.vertexShader.replace('#include <color_vertex>',

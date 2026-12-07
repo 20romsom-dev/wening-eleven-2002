@@ -1163,8 +1163,8 @@
             const sp = p.baseSpeed * this.staminaMul(p) * sprintBoost * clamp(mag, 0.35, 1);
             const cur = hyp(p.vx, p.vy);
             const dot = cur > 0.5 ? (p.vx * (ix / mag) + p.vy * (iy / mag)) / cur : 1;
-            const agi = 0.88 + 0.32 * p.tecMul;
-            const turnK = (dot < -0.2 ? 5.2 : dot < 0.5 ? 7.6 : 11.5) * agi;
+            const agi = (input.sprint ? 0.85 : 1.08) + 0.32 * p.tecMul;
+            const turnK = (dot < -0.2 ? 5.8 : dot < 0.5 ? 8.2 : 12.2) * agi;
             p.vx += (ix / mag * sp - p.vx) * Math.min(1, dt * turnK);
             p.vy += (iy / mag * sp - p.vy) * Math.min(1, dt * turnK);
             const wantF = Math.atan2(iy, ix);
@@ -3104,9 +3104,15 @@
         ty = openSide * (1.85 + Math.random() * 1.1);
       }
       let h = height;
-      if (h == null) h = clamp((pw - 0.35) * 1.35, 0.05, 0.96);
-      const targetZ = 0.22 + h * 2.05;
-      const curl = ay != null ? clamp(-ay * 3.6, -4.5, 4.5) : 0;
+      if (h == null) {
+        // Low power tap -> crisp low driven finish skimming the turf; higher charge -> rising top-corner strike!
+        h = pw < 0.48 ? clamp(0.06 + (pw - 0.22) * 0.55, 0.05, 0.24) : clamp((pw - 0.35) * 1.32, 0.18, 0.94);
+      }
+      const targetZ = 0.20 + h * 2.02;
+      // Realistic inside-foot finesse curl when shooting from angled positions!
+      const angleCurl = clamp(-p.y * 0.18, -2.8, 2.8);
+      const stickCurl = ay != null ? clamp(-ay * 3.4, -4.2, 4.2) : 0;
+      const curl = clamp(stickCurl + angleCurl * 0.55, -4.8, 4.8);
       this.shoot(p, { x: gx, y: ty }, pw, targetZ, curl);
       return true;
     }

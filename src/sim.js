@@ -2518,11 +2518,12 @@
             }
           }
         } else if (kind === 'goalkick') {
-          taker.x = x - dAtt * 1.4; taker.y = y;
+          taker.x = x - dAtt * 1.6; taker.y = y;
           taker.vx = 0; taker.vy = 0;
           taker.facing = dAtt > 0 ? 0 : Math.PI;
-          // Law 16: Spread ALL 21 other players cleanly across the pitch!
-          // Opponents strictly OUTSIDE the 18-yard penalty area (at least 20m from goal line)!
+          // Law 16: Spread ALL 21 other players cleanly across the pitch with zero overlap!
+          // Note: q.fy is already in meters (~ -22..+22); do NOT multiply by 24!
+          let oppSlot = 0, mateSlot = 0;
           for (const q of this.players) {
             if (q.off || q === taker) continue;
             q.vx = 0; q.vy = 0;
@@ -2532,23 +2533,21 @@
               continue;
             }
             if (q.team !== team) {
-              // Opponents spread from outside the box (-dAtt * 30) back toward their own half
-              const baseDist = (q.role === 'ST' || q.role === 'LW' || q.role === 'RW') ? 22
-                : (q.role === 'AM' || q.role === 'CM' || q.role === 'DM') ? 38 : 62;
-              q.x = clamp(-dAtt * (F.HL - baseDist), -F.HL + 8, F.HL - 8);
-              q.y = clamp(q.fy * 24, -24, 24);
+              const row = oppSlot < 3 ? 0 : oppSlot < 7 ? 1 : 2;
+              const col = oppSlot < 3 ? (oppSlot - 1) : oppSlot < 7 ? (oppSlot - 4.5) : (oppSlot - 8);
+              oppSlot++;
+              const distFromGoal = row === 0 ? 22.5 : row === 1 ? 39 : 60;
+              q.x = clamp(-dAtt * (F.HL - distFromGoal), -F.HL + 8, F.HL - 8);
+              q.y = clamp(col * 11.5, -24, 24);
               q.facing = Math.atan2(y - q.y, x - q.x);
               q.walkTarget = { x: q.x, y: q.y };
             } else {
-              // Teammates spread wide for short & long goal-kick options — NEVER crowding the goal!
-              let gxPos, gyPos;
-              if (q.role === 'CB') { gxPos = -dAtt * (F.HL - 14.5); gyPos = (q.fy >= 0 ? 1 : -1) * 14.5; }
-              else if (q.role === 'LB' || q.role === 'RB') { gxPos = -dAtt * (F.HL - 25); gyPos = (q.fy >= 0 ? 1 : -1) * 26; }
-              else if (q.role === 'DM' || q.role === 'CM') { gxPos = -dAtt * (F.HL - 38); gyPos = clamp(q.fy * 22, -20, 20); }
-              else if (q.role === 'AM' || q.role === 'LW' || q.role === 'RW') { gxPos = dAtt * 4; gyPos = clamp(q.fy * 24, -24, 24); }
-              else { gxPos = dAtt * 16; gyPos = clamp(q.fy * 16, -14, 14); }
-              q.x = clamp(gxPos, -F.HL + 8, F.HL - 8);
-              q.y = gyPos;
+              const row = mateSlot < 4 ? 0 : mateSlot < 8 ? 1 : 2;
+              const col = row === 0 ? (mateSlot - 1.5) : row === 1 ? (mateSlot - 5.5) : (mateSlot - 8.5);
+              mateSlot++;
+              const distFromGoal = row === 0 ? (Math.abs(col) > 1 ? 24 : 15) : row === 1 ? 40 : 62;
+              q.x = clamp(-dAtt * (F.HL - distFromGoal), -F.HL + 8, F.HL - 8);
+              q.y = clamp(col * 13.5, -26, 26);
               q.facing = dAtt > 0 ? 0 : Math.PI;
               q.walkTarget = { x: q.x, y: q.y };
             }

@@ -961,7 +961,7 @@
     renderer.shadowMap.type = LOW ? T.PCFShadowMap : T.PCFSoftShadowMap;
     if (T.ACESFilmicToneMapping) {
       renderer.toneMapping = T.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.10;
+      renderer.toneMappingExposure = 1.38;
     }
     scene = new T.Scene();
     camera = new T.PerspectiveCamera(30, W / H, 0.3, 450);
@@ -997,10 +997,10 @@
     skyDome.userData.noShadow = true;
     scene.add(skyDome);
 
-    const hemi = new T.HemisphereLight(st.night ? 0xb4c8f0 : 0xfff8ec, st.night ? 0x182234 : 0x26381c, st.night ? 0.62 : 0.72);
+    const hemi = new T.HemisphereLight(st.night ? 0xd0e4ff : 0xffffff, st.night ? 0x364a64 : 0x4e6e3a, st.night ? 0.96 : 1.08);
     scene.add(hemi);
 
-    const dir = new T.DirectionalLight(st.night ? 0xfff4d8 : 0xfff6e5, st.night ? 0.92 : 0.96);
+    const dir = new T.DirectionalLight(st.night ? 0xfff8e8 : 0xfffaf0, st.night ? 1.28 : 1.35);
     dir.position.set(-24, 55, 22);
     dir.castShadow = quality === 0;
     const shSize = LOW ? 1024 : 2048;
@@ -1015,9 +1015,9 @@
     scene.add(dir, dir.target);
     shadowLight = dir;
 
-    const fill = new T.DirectionalLight(st.night ? 0x9fc0ff : 0xd8e8ff, 0.28);
+    const fill = new T.DirectionalLight(st.night ? 0xb8d4ff : 0xe4f0ff, 0.45);
     fill.position.set(40, 30, -30);
-    const rim = new T.DirectionalLight(0xc8e0ff, st.night ? 0.32 : 0.22);
+    const rim = new T.DirectionalLight(0xd8ecff, st.night ? 0.42 : 0.32);
     rim.position.set(0, 28, 60);
     scene.add(fill, rim);
 

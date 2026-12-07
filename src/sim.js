@@ -915,20 +915,26 @@
       if (!target) target = this.bestPass(p, wantLong) || this.players.find(q => q.team === p.team && !q.isGK && !q.off);
 
       this.noOffside = true; // Law 11: No offside directly from a goal kick!
-      p.kickCool = 0.85;     // Prevent GK from immediately smothering his own goal kick!
+      p.kickCool = 1.15;     // Prevent GK from immediately smothering his own goal kick!
+      p.kickAnim = 0.36; p.kickKind = 'pass';
+      b.owner = null; b.z = F.ballR; b.lastTouch = p; b.lastTouchHow = 'foot';
+      this.looseCooldown = 0.14;
       if (wantLong && target) {
         const tx = target.x + d * 3.0, ty = target.y;
         const dx = tx - b.x, dy = ty - b.y, dist = hyp(dx, dy) || 1;
-        const ang = Math.atan2(dy, dx) + rnd(-0.05, 0.05);
+        const ang = Math.atan2(dy, dx) + rnd(-0.04, 0.04);
         const speed = clamp(15 + dist * 0.24 + pw * 4, 18, 27);
-        const vz = clamp(6.2 + dist * 0.07, 6.5, 9.8); // High lofted arc so attackers & defenders contest headers!
+        const vz = clamp(6.2 + dist * 0.07, 6.5, 9.8);
         p.facing = ang;
-        this.kick(p, Math.cos(ang) * speed, Math.sin(ang) * speed, vz, {
-          kind: 'cross', z: F.ballR, cool: 0.9, lastPasser: p, passTarget: target, offside: null
-        });
+        b.vx = Math.cos(ang) * speed; b.vy = Math.sin(ang) * speed; b.vz = vz;
+        this.lastPasser = p; this.passTarget = target; this.passAge = 0;
       } else if (target) {
-        p.facing = Math.atan2(target.y - b.y, target.x - b.x);
-        this.pass(p, target, 0.05, false, clamp(pw, 0.45, 0.85));
+        const dx = target.x - b.x, dy = target.y - b.y, dist = hyp(dx, dy) || 1;
+        const ang = Math.atan2(dy, dx);
+        const speed = this.computePassSpeed(dist, clamp(pw, 0.48, 0.85), false);
+        p.facing = ang;
+        b.vx = Math.cos(ang) * speed; b.vy = Math.sin(ang) * speed; b.vz = 0;
+        this.lastPasser = p; this.passTarget = target; this.passAge = 0;
       }
       this.restartUntouched = { taker: p, kind: 'goalkick', directGoalAllowed: true };
       if (target && target.team === this.userTeam) this.controlled = target.idx;
@@ -1252,7 +1258,7 @@
       p.x += p.vx * dt; p.y += p.vy * dt;
       p.x = clamp(p.x, -F.HL - 3.5, F.HL + 3.5);
       p.y = clamp(p.y, -F.HW - 2.8, F.HW + 2.8);
-      if (spd > 0.45) p.runPhase += spd * dt * 2.4;
+      if (spd > 0.45) p.runPhase += spd * dt * 1.85;
     }
 
     // Smooth walking into position during restarts/celebrations (eliminates sliding/teleport bug!)
@@ -2553,6 +2559,10 @@
             }
           }
         } else if (kind === 'goalkick') {
+          x = -dAtt * (F.HL - 5.5);
+          y = Math.sign(y || 1) * 4.2;
+          b.x = x; b.y = y; b.z = F.ballR;
+          this.restartInfo.x = x; this.restartInfo.y = y;
           taker.x = x - dAtt * 1.6; taker.y = y;
           taker.vx = 0; taker.vy = 0;
           taker.facing = dAtt > 0 ? 0 : Math.PI;

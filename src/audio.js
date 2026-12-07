@@ -30,20 +30,34 @@
     try { ac = new AC(); } catch (e) { return; }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
 
-    // Continuous stadium crowd roar bed
+    // Continuous stadium crowd roar bed (audible, warm packed-stadium atmosphere!)
     const src = ac.createBufferSource();
-    src.buffer = noiseBuffer(3.2, true);
+    src.buffer = noiseBuffer(3.6, true);
     src.loop = true;
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1150; lp.Q.value = 0.65;
-    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 130;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1450; lp.Q.value = 0.7;
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 140;
     crowd = ac.createGain();
-    crowd.gain.value = muted ? 0 : 0.055 * sfxVol;
+    crowd.gain.value = muted ? 0 : 0.14 * sfxVol;
     src.connect(hp); hp.connect(lp); lp.connect(crowd); crowd.connect(ac.destination);
     src.start();
 
-    const lfo = ac.createOscillator(); lfo.frequency.value = 0.08;
-    const lfoGain = ac.createGain(); lfoGain.gain.value = 0.018;
+    const lfo = ac.createOscillator(); lfo.frequency.value = 0.12;
+    const lfoGain = ac.createGain(); lfoGain.gain.value = 0.038;
     lfo.connect(lfoGain); lfoGain.connect(crowd.gain); lfo.start();
+
+    // Periodic stadium crowd chant & clap cadence during live play!
+    if (!init.chantLoop) {
+      init.chantLoop = setInterval(() => {
+        if (!ac || muted || musicPlaying || sfxVol <= 0.02 || ac.state === 'suspended') return;
+        // 3-beat stadium clap + chant swell ("Ole! Ole!")
+        for (let k = 0; k < 4; k++) {
+          setTimeout(() => {
+            if (!muted && !musicPlaying) burst(1350 + (k % 2) * 320, 1.1, 0.22, 0.075, 'bandpass');
+          }, k * 360);
+        }
+        burst(680, 0.85, 1.35, 0.09, 'bandpass');
+      }, 7500);
+    }
   }
 
   function burst(freq, q, dur, vol, type) {
@@ -86,7 +100,6 @@
     if (ac.state === 'suspended') return;
     const s = musicStep % 16;
     const mv = musicVol * 0.14;
-    // Four-on-the-floor stadium kick + crisp hi-hat + snare
     if (s % 4 === 0) {
       tone(135, 0.14, mv * 1.45, 'sine', 42);
     }
@@ -97,16 +110,13 @@
     if (s % 2 === 1) {
       burst(6500, 1.8, 0.045, mv * 0.28, 'highpass');
     }
-    // Driving octave bassline
     const bf = BASS_SEQ[s];
     if (bf) tone(bf, 0.14, mv * 0.72, 'sawtooth', bf * 0.995);
-    // Brass synth lead hook
     const lf = LEAD_SEQ[s];
     if (lf) {
       tone(lf, 0.19, mv * 0.48, 'sawtooth');
       tone(lf * 1.004, 0.19, mv * 0.36, 'square');
     }
-    // Warm pad stab on bar changes
     if (s % 4 === 0) {
       const root = CHORD_ROOTS[(Math.floor(musicStep / 4)) % 4];
       tone(root, 0.48, mv * 0.25, 'triangle');
@@ -120,15 +130,15 @@
     init();
     if (musicPlaying) return;
     musicPlaying = true;
-    if (crowd && ac) crowd.gain.setTargetAtTime(0.008, ac.currentTime, 0.15);
+    if (crowd && ac) crowd.gain.setTargetAtTime(0.012, ac.currentTime, 0.15);
     if (musicTimer) clearInterval(musicTimer);
-    musicTimer = setInterval(playMusicStep, 128); // ~117 BPM energetic 98 stadium anthem!
+    musicTimer = setInterval(playMusicStep, 128);
   }
 
   function stopMusic() {
     musicPlaying = false;
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-    if (crowd && ac && !muted) crowd.gain.setTargetAtTime(0.055 * sfxVol, ac.currentTime, 0.25);
+    if (crowd && ac && !muted) crowd.gain.setTargetAtTime(0.14 * sfxVol, ac.currentTime, 0.25);
   }
 
   // ---- Authentic Pea-Whistle Synthesis (Law 5: distinct short, foul, double & triple whistles!) ----
@@ -141,7 +151,7 @@
     o1.type = 'sine'; o2.type = 'triangle';
     o1.frequency.setValueAtTime(2780, t);
     o2.frequency.setValueAtTime(2920, t);
-    lfo.frequency.setValueAtTime(36, t); // 36 Hz pea trill!
+    lfo.frequency.setValueAtTime(36, t);
     lfoG.gain.value = 95;
     lfo.connect(lfoG); lfoG.connect(o1.frequency); lfoG.connect(o2.frequency);
     gn.gain.setValueAtTime(0.0001, t);
@@ -171,8 +181,9 @@
     }
   }
 
-  // ---- Zero-Overlap Lazy Arabic Broadcast Commentary Pack ----
+  // ---- Zero-Overlap Lazy Broadcast Commentary Pack (614 OGG Clips!) ----
   const PACK_SPEC = g.WE_PACK_SPEC || '';
+  const CUE_FILES = g.WE_CUE_FILES || {};
   const CLIP_DURS = g.WE_CLIP_DURS || {};
   const CUE_DURS = g.WE_CUE_DURS || {};
 
@@ -181,14 +192,20 @@
   let baseUrl = 'audio/', packLoaded = 0, packTotal = 0, lastPick = {};
 
   function parseSpec() {
-    if (Object.keys(spec).length || !PACK_SPEC) return;
-    PACK_SPEC.split(',').forEach((entry) => {
-      const bits = entry.split(':');
-      if (bits[0]) spec[bits[0]] = Number(bits[1]) || 0;
-    });
+    if (Object.keys(spec).length) return;
+    if (PACK_SPEC) {
+      PACK_SPEC.split(',').forEach((entry) => {
+        const bits = entry.split(':');
+        if (bits[0]) spec[bits[0]] = Number(bits[1]) || 0;
+      });
+    } else if (CUE_FILES) {
+      Object.keys(CUE_FILES).forEach((k) => { spec[k] = CUE_FILES[k].length; });
+    }
   }
 
   function clipKeyName(name, i) {
+    const arr = CUE_FILES[name];
+    if (arr && arr[i - 1]) return arr[i - 1];
     const n = spec[name] || 1;
     return n === 1 ? name : name + '_' + (i < 10 ? '0' + i : i);
   }
@@ -245,8 +262,8 @@
     const d = Math.max(0.8, durSec || 1.6);
     crowd.gain.cancelScheduledValues(t);
     crowd.gain.setValueAtTime(crowd.gain.value, t);
-    crowd.gain.linearRampToValueAtTime(0.022 * sfxVol, t + 0.08);
-    crowd.gain.linearRampToValueAtTime(0.055 * sfxVol, t + d + 0.25);
+    crowd.gain.linearRampToValueAtTime(0.055 * sfxVol, t + 0.08);
+    crowd.gain.linearRampToValueAtTime(0.14 * sfxVol, t + d + 0.25);
   }
 
   let voiceEnd = 0, voiceEl = null, possTimer = null;
@@ -328,13 +345,14 @@
 
   function cheer(power) {
     const p = power == null ? 1 : power;
-    burst(920, 0.55, 0.6 + 0.8 * p, 0.12 + 0.14 * p, 'bandpass');
-    setTimeout(() => burst(1550, 0.8, 0.5 + 0.6 * p, 0.08 + 0.10 * p, 'bandpass'), 85);
-    setTimeout(() => burst(620, 0.6, 0.65, 0.07 + 0.07 * p, 'bandpass'), 200);
+    burst(960, 0.55, 1.1 + 1.0 * p, 0.24 + 0.18 * p, 'bandpass');
+    setTimeout(() => burst(1650, 0.75, 0.8 + 0.7 * p, 0.16 + 0.14 * p, 'bandpass'), 85);
+    setTimeout(() => burst(620, 0.6, 1.0, 0.14 + 0.10 * p, 'bandpass'), 200);
+    if (p >= 1.1) setTimeout(() => applause(), 380);
   }
   function ooh() {
-    burst(680, 1.4, 0.60, 0.13, 'bandpass');
-    setTimeout(() => burst(460, 1.6, 0.75, 0.09, 'bandpass'), 150);
+    burst(680, 1.2, 0.75, 0.22, 'bandpass');
+    setTimeout(() => burst(460, 1.4, 0.85, 0.16, 'bandpass'), 150);
   }
   function applause() {
     for (let i = 0; i < 14; i++) setTimeout(() => burst(2200 + Math.random() * 1400, 1.2, 0.07, 0.05, 'bandpass'), i * 52);

@@ -598,50 +598,50 @@
     }
 
     function poseGait(k) {
-      const sp = k.speed, amp = Math.min(1, sp / 7.5);
-      const sprint = sp > 6.5 ? clamp01((sp - 6.5) / 2.2) : 0;
-      const thighSwing = lerp(0.38, 1.02, amp);
-      const stepLen = 2 * (0.92 * hs) * Math.sin(thighSwing) * pers.leg;
-      const cycleLen = Math.max(0.58, 2 * stepLen);
+      const sp = k.speed, amp = Math.min(1, sp / 8.0);
+      const sprint = sp > 6.8 ? clamp01((sp - 6.8) / 2.6) : 0;
+      const thighSwing = lerp(0.28, 0.78, amp);
+      const stepLen = 2 * (0.94 * hs) * Math.sin(thighSwing) * pers.leg;
+      const cycleLen = Math.max(0.72, 2.2 * stepLen);
       st.phase += k.dt * (sp / cycleLen) * pers.cad;
       const ph = st.phase * Math.PI * 2;
       const sw = Math.sin(ph), sw2 = Math.sin(ph + Math.PI);
-      const legAmp = lerp(0.38, 1.02, amp) * pers.leg;
-      const kneeAmp = lerp(0.32, 1.42, amp);
-      const armAmp = lerp(0.24, 0.92, amp) * pers.arm;
+      const legAmp = lerp(0.28, 0.78, amp) * pers.leg;
+      const kneeAmp = lerp(0.22, 1.05, amp);
+      const armAmp = lerp(0.20, 0.74, amp) * pers.arm;
 
       const thighL = sw * legAmp, thighR = sw2 * legAmp;
-      const kneeL = Math.max(0, -sw) * kneeAmp + 0.12, kneeR = Math.max(0, -sw2) * kneeAmp + 0.12;
-      const tl = limb('L', RD.thighL, thighL, 0.025); aim('LeftUpLeg', tl.x, tl.y, tl.z);
-      const tr = limb('R', RD.thighR, thighR, -0.025); aim('RightUpLeg', tr.x, tr.y, tr.z);
-      const sl = limb('L', RD.shinL, thighL - kneeL, 0.025); aim('LeftLeg', sl.x, sl.y, sl.z);
-      const sr = limb('R', RD.shinR, thighR - kneeR, -0.025); aim('RightLeg', sr.x, sr.y, sr.z);
+      const kneeL = Math.max(0, -sw) * kneeAmp + 0.08, kneeR = Math.max(0, -sw2) * kneeAmp + 0.08;
+      const tl = limb('L', RD.thighL, thighL, 0.01); aim('LeftUpLeg', tl.x, tl.y, tl.z);
+      const tr = limb('R', RD.thighR, thighR, -0.01); aim('RightUpLeg', tr.x, tr.y, tr.z);
+      const sl = limb('L', RD.shinL, thighL - kneeL, 0.01); aim('LeftLeg', sl.x, sl.y, sl.z);
+      const sr = limb('R', RD.shinR, thighR - kneeR, -0.01); aim('RightLeg', sr.x, sr.y, sr.z);
 
-      const ftL = limb('L', RD.footL, -sw * lerp(0.18, 0.58, amp), 0.02);
-      const ftR = limb('R', RD.footR, -sw2 * lerp(0.18, 0.58, amp), -0.02);
+      const ftL = limb('L', RD.footL, -sw * lerp(0.14, 0.42, amp), 0.01);
+      const ftR = limb('R', RD.footR, -sw2 * lerp(0.14, 0.42, amp), -0.01);
       aim('LeftFoot', ftL.x, ftL.y, ftL.z);
       aim('RightFoot', ftR.x, ftR.y, ftR.z);
-      const toL = limb('L', RD.toeL, -sw * lerp(0.25, 0.78, amp), 0.02);
-      const toR = limb('R', RD.toeR, -sw2 * lerp(0.25, 0.78, amp), -0.02);
+      const toL = limb('L', RD.toeL, -sw * lerp(0.18, 0.55, amp), 0.01);
+      const toR = limb('R', RD.toeR, -sw2 * lerp(0.18, 0.55, amp), -0.01);
       aim('LeftToeBase', toL.x, toL.y, toL.z);
       aim('RightToeBase', toR.x, toR.y, toR.z);
 
-      const elbow = lerp(0.22, 1.32, amp);
-      const al = limb('L', new T.Vector3(0.16, -0.98, 0.02), sw2 * armAmp * (1 + pers.asym), 0.11);
-      const ar = limb('R', new T.Vector3(-0.16, -0.98, 0.02), sw * armAmp * (1 - pers.asym), -0.11);
+      const elbow = lerp(0.28, 1.18, amp);
+      const al = limb('L', new T.Vector3(0.08, -0.99, 0.02), sw2 * armAmp * (1 + pers.asym), 0.03);
+      const ar = limb('R', new T.Vector3(-0.08, -0.99, 0.02), sw * armAmp * (1 - pers.asym), -0.03);
       aim('LeftArm', al.x, al.y, al.z);
       aim('RightArm', ar.x, ar.y, ar.z);
-      const fl = limb('L', new T.Vector3(0.08, -0.96, 0.22), sw2 * armAmp + elbow, 0.04);
-      const fr = limb('R', new T.Vector3(-0.08, -0.96, 0.22), sw * armAmp + elbow, -0.04);
+      const fl = limb('L', new T.Vector3(0.05, -0.97, 0.24), sw2 * armAmp + elbow, 0.01);
+      const fr = limb('R', new T.Vector3(-0.05, -0.97, 0.24), sw * armAmp + elbow, -0.01);
       aim('LeftForeArm', fl.x, fl.y, fl.z);
       aim('RightForeArm', fr.x, fr.y, fr.z);
 
-      st.lean = (lerp(0.04, 0.24, amp) + sprint * 0.05) * pers.lean + pers.posture;
-      st.bob = Math.abs(Math.sin(ph)) * lerp(0.010, 0.042, amp) * pers.bob;
+      st.lean = (lerp(0.05, 0.18, amp) + sprint * 0.07) * pers.lean + pers.posture;
+      st.bob = Math.abs(Math.sin(ph)) * lerp(0.005, 0.020, amp) * pers.bob;
       spin('Spine01', 1, 0, 0, st.lean * 0.5);
       spin('Spine02', 1, 0, 0, st.lean * 0.5);
-      spin('Spine', 0, 1, 0, -sw * 0.13 * amp);
-      spin('Head', 1, 0, 0, -st.lean * 0.82);
+      spin('Spine', 0, 1, 0, -sw * 0.06 * amp);
+      spin('Head', 1, 0, 0, -st.lean * 0.85);
     }
 
     function poseKick(k) {

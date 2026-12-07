@@ -1217,8 +1217,10 @@
       k.action = p.kickKind === 'shot' ? 'kick' : p.kickKind === 'throw' ? 'throw'
         : p.kickKind === 'cross' ? 'chip' : 'pass';
       k.side = k.side || 'R';
-    } else if (p.throwAnim > 0) { k.action = 'throw'; k.t = 1 - p.throwAnim / 0.55; }
-    else if (p.receive > 0) { k.action = 'receive'; k.t = 1 - p.receive / 0.28; k.high = p.receiveHigh ? 1 : 0; }
+    } else if (m && m.state === 'restart' && m.restartInfo && m.restartInfo.kind === 'throwin' && m.restartInfo.taker === p) {
+      k.action = 'throw'; k.t = 0.22;
+    } else if (p.throwAnim > 0) { k.action = 'throw'; k.t = 0.22 + (1 - p.throwAnim / 0.60) * 0.78; }
+    else if (p.receive > 0) { k.action = 'receive'; k.t = 1 - p.receive / (p.receiveHigh ? 0.44 : 0.28); k.high = p.receiveHigh ? 1 : 0; }
     else if (p.containing > 0.10 && sp < 4.2) { k.action = 'contain'; k.t = 0.5; }
     else if (m && m.state === 'goal' && m.goalTeam === p.team && sp < 1.8) { k.action = 'celebrate'; k.t = 1 - (m.celebrate || 0) / 4.6; }
     else if (m && m.state === 'goal' && m.goalTeam !== p.team && sp < 1.5) { k.action = 'dejected'; k.t = 1 - (m.celebrate || 0) / 4.6; }

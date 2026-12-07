@@ -201,7 +201,7 @@
     if (S.keys['ArrowDown'] || S.keys['s'] || S.keys['S']) y += 1;
     const l = Math.hypot(x, y);
     if (l > 1) { x /= l; y /= l; }
-    S.ui.autoSprint = l > 0.94;
+    S.ui.autoSprint = false;
     const DEAD = 0.11;
     if (l > DEAD) {
       const mag = Math.min(1, (l - DEAD) / (1 - DEAD));

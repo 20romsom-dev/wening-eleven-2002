@@ -708,6 +708,11 @@
     endPeriod() {
       this.stoppage = 0;
       this.stoppageAnnounced = 0;
+      this.pending = null;
+      this.ball.vx = 0; this.ball.vy = 0; this.ball.vz = 0; this.ball.owner = null;
+      for (const p of this.players) {
+        p.vx = 0; p.vy = 0; p.dive = 0; p.slide = 0; p.fall = 0; p.tackle = 0;
+      }
       if (!this.extraTime) {
         if (this.half === 1) {
           this.state = 'halftime';
@@ -1220,6 +1225,7 @@
       // Dribble ball control & foot touches (no gluing ball out-of-bounds!)
       if (b.owner) {
         const o = b.owner;
+        b.lastTouch = o;
         if (o.isGK && o.holdTimer > 0) {
           b.x = o.x + Math.cos(o.facing) * 0.38;
           b.y = o.y + Math.sin(o.facing) * 0.38;
@@ -1659,6 +1665,7 @@
       const isBackpass = !from.isGK && to.isGK;
       this.kick(from, Math.cos(ang) * speed, Math.sin(ang) * speed, lofted ? clamp(rawDist * 0.13, 3.2, 6.2) : 0, {
         kind: lofted ? 'cross' : 'pass',
+        delay: 0.015,
         z: F.ballR,
         lastPasser: from,
         passTarget: to,

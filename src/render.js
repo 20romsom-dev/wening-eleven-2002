@@ -126,6 +126,47 @@
       return;
     }
 
+    // ---- 1b. Clear On-Field Indicators: Active Controlled Player (Neon Cyan Arrow) & Ball Carrier (Gold Ring + Tag) ----
+    if (g.WE_RENDER3D && g.WE_RENDER3D.project) {
+      const up0 = m.userPlayer();
+      if (up0 && !up0.off) {
+        const ptH = g.WE_RENDER3D.project(up0.x, 2.25, -up0.y);
+        if (ptH && ptH.visible) {
+          ctx.fillStyle = '#00e699';
+          ctx.strokeStyle = '#06121c';
+          ctx.lineWidth = 2 * s;
+          ctx.beginPath();
+          ctx.moveTo(ptH.x, ptH.y + 8 * s);
+          ctx.lineTo(ptH.x - 8 * s, ptH.y - 6 * s);
+          ctx.lineTo(ptH.x + 8 * s, ptH.y - 6 * s);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        }
+      }
+      const own = m.ball && m.ball.owner;
+      if (own && !own.off) {
+        const ptF = g.WE_RENDER3D.project(own.x, 0.08, -own.y);
+        const ptTop = g.WE_RENDER3D.project(own.x, 2.45, -own.y);
+        if (ptF && ptF.visible) {
+          ctx.strokeStyle = own.team === m.userTeam ? '#00e699' : '#ffd54f';
+          ctx.lineWidth = 3 * s;
+          ctx.beginPath();
+          ctx.ellipse(ptF.x, ptF.y, 18 * s, 9 * s, 0, 0, TAU);
+          ctx.stroke();
+        }
+        if (ptTop && ptTop.visible) {
+          const tag = own.name.toUpperCase();
+          ctx.font = font('800', 11 * s);
+          const tw = ctx.measureText(tag).width + 12 * s;
+          roundRect(ctx, ptTop.x - tw / 2, ptTop.y - 16 * s, tw, 18 * s, 4 * s);
+          ctx.fillStyle = own.team === m.userTeam ? 'rgba(0,180,120,0.88)' : 'rgba(20,24,36,0.86)';
+          ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+          ctx.fillText(tag, ptTop.x, ptTop.y - 7 * s);
+        }
+      }
+    }
+
     // Penalty Shootout Scoreboard Strip
     if (m.state === 'shootout' && m.pso) {
       const pw = 320 * s, ph = 54 * s, px = (W - pw) / 2, py = 66 * s;

@@ -618,6 +618,13 @@
           if (p.off) continue;
           p.vx *= Math.pow(0.08, dt); p.vy *= Math.pow(0.08, dt);
           p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.dive > 0) p.dive = Math.max(0, p.dive - dt * 1.6);
+          if (p.fall > 0) p.fall = Math.max(0, p.fall - dt * 1.6);
+          if (p.slide > 0) p.slide = Math.max(0, p.slide - dt * 1.8);
+          if (p.tackle > 0) p.tackle = Math.max(0, p.tackle - dt * 1.8);
+          if (p.jumpAnim > 0) p.jumpAnim = Math.max(0, p.jumpAnim - dt * 1.8);
+          if (p.headerAnim > 0) p.headerAnim = Math.max(0, p.headerAnim - dt * 1.8);
+          if (p.kickAnim > 0) p.kickAnim = Math.max(0, p.kickAnim - dt * 1.8);
         }
         this.updateOfficials(dt);
         if (this.stateTimer <= 0 && this.queuedRestart) {
@@ -2514,7 +2521,13 @@
       b.vx = 0; b.vy = 0; b.vz = 0; b.spinZ = 0; b.spinTop = 0;
       b.owner = null; b.lastTouch = null;
       this.lastPasser = null; this.passTarget = null;
-      for (const p of this.players) p.walkTarget = null;
+      this.wallPlayers = [];
+      for (const p of this.players) {
+        p.walkTarget = null;
+        p.vx = 0; p.vy = 0;
+        p.dive = 0; p.fall = 0; p.slide = 0; p.tackle = 0; p.stun = 0;
+        p.jumpAnim = 0; p.headerAnim = 0; p.kickAnim = 0; p.receive = 0; p.holdTimer = 0;
+      }
 
       let taker = null, td = 1e9;
       if (kind === 'goalkick') {
@@ -2655,13 +2668,43 @@
         for (const p of this.players) {
           if (p.team === team || p.isGK || p.off || this.wallPlayers.indexOf(p) >= 0) continue;
           const d = hyp(p.x - x, p.y - y);
-          if (d < 9.20 && d > 0.01) {
-            const k = (9.25 - d) / d;
-            p.x = clamp(p.x + (p.x - x) * k, -F.HL + 0.8, F.HL - 0.8);
-            p.y = clamp(p.y + (p.y - y) * k, -F.HW + 0.8, F.HW - 0.8);
-            p.walkTarget = { x: p.x, y: p.y };
+          if (d < 9.35 && d > 0.01) {
+            const k = (9.45 - d) / d;
+            p.x = clamp(p.x + (p.x - x) * k, -F.HL + 1.2, F.HL - 1.2);
+            p.y = clamp(p.y + (p.y - y) * k, -F.HW + 1.2, F.HW - 1.2);
           }
         }
+      }
+
+      // Anti-clumping separation pass so NO two players ever overlap or pile up on ANY set piece!
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 0; i < this.players.length; i++) {
+          const a = this.players[i];
+          if (a.off || a === taker) continue;
+          const aWall = this.wallPlayers.indexOf(a) >= 0;
+          for (let j = i + 1; j < this.players.length; j++) {
+            const c = this.players[j];
+            if (c.off || c === taker) continue;
+            if (aWall && this.wallPlayers.indexOf(c) >= 0) continue; // keep wall shoulder-to-shoulder
+            const dx = c.x - a.x, dy = c.y - a.y;
+            const d = hyp(dx, dy);
+            const minSep = 2.4;
+            if (d < minSep) {
+              const ang = d > 0.01 ? Math.atan2(dy, dx) : ((i * 1.7 + j * 2.3) % 6.28);
+              const push = (minSep - d) * 0.52;
+              a.x = clamp(a.x - Math.cos(ang) * push, -F.HL + 1.5, F.HL - 1.5);
+              a.y = clamp(a.y - Math.sin(ang) * push, -F.HW + 1.5, F.HW - 1.5);
+              c.x = clamp(c.x + Math.cos(ang) * push, -F.HL + 1.5, F.HL - 1.5);
+              c.y = clamp(c.y + Math.sin(ang) * push, -F.HW + 1.5, F.HW - 1.5);
+            }
+          }
+        }
+      }
+      // Lock every player's walkTarget to their clean set-piece spot so relax() never clumps them back together!
+      for (const p of this.players) {
+        if (p.off || p === taker) continue;
+        p.walkTarget = { x: p.x, y: p.y };
+        p.facing = Math.atan2(y - p.y, x - p.x);
       }
       this.syncPrevState();
 

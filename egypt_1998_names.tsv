@@ -1,0 +1,23 @@
+number	slug	english_name	arabic_name	position	final_xi
+1	name_el_sayed	Nader El-Sayed	نادر السيد	GK	YES
+4	name_ramzy	Hany Ramzy	هاني رمزي	DF	YES
+5	name_kamouna	Samir Kamouna	سمير كمونة	DF	YES
+2	name_el_saqqa	Abdel-Zaher El-Saqqa	عبد الظاهر السقا	DF	YES
+6	name_abdel_hady	Medhat Abdel-Hady	مدحت عبد الهادي	DF	YES
+8	name_radwan	Yasser Radwan	ياسر رضوان	MF	YES
+14	name_hazem_emam	Hazem Emam	حازم إمام	MF	YES
+17	name_ahmed_hassan	Ahmed Hassan	أحمد حسن	MF	YES
+3	name_emara	Mohamed Emara	محمد عمارة	MF	YES
+20	name_mostafa	Tarek Mostafa	طارق مصطفى	FW	YES
+9	name_hossam_hassan	Hossam Hassan	حسام حسن	FW	YES
+16	name_el_hadary	Essam El-Hadary	عصام الحضري	GK	SUB
+7	name_youssef	Mohamed Youssef	محمد يوسف	DF	SUB
+19	name_el_sheshini	Sami El-Sheshini	سامي الشيشيني	DF	SUB
+15	name_fahim	Amr Fahim	عمرو فهيم	DF	SUB
+10	name_sabry	Abdel Sattar Sabry	عبد الستار صبري	MF	SUB
+11	name_rayyan	Yasser Rayyan	ياسر ريان	MF	SUB
+12	name_khashaba	Hady Khashaba	هادي خشبة	MF	SUB
+13	name_walid_salah	Walid Salah El-Din	وليد صلاح الدين	FW	SUB
+18	name_abdelnasser	Mohamed Abdelnasser	محمد عبد الناصر	FW	SUB
+21	name_nabih	Osama Nabih	أسامة نبيه	FW	SUB
+22	name_saber	Ahmed Saber	أحمد صابر	GK	SUB

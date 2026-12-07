@@ -1,0 +1,13 @@
+import fs from 'fs';
+import { createCanvas } from '@napi-rs/canvas';
+const load = (p) => new Function(fs.readFileSync(new URL(p, import.meta.url), 'utf8'))();
+load('../src/squads.js'); load('../src/sim.js'); load('../src/render.js');
+const { Match } = globalThis.WE; const R = globalThis.WE_RENDER;
+const W=1280,H=720;
+const m = new Match({teamA:0, teamB:1, halfSeconds:150, userTeam:0, stadium:0});
+for (let i=0;i<60*30;i++) m.step(1/60,{active:false,x:0,y:0});
+const p = m.userPlayer(); p.x = 46; p.y = 4; m.ball.owner = p; m.ball.x = 46.5; m.ball.y = 4;
+const c = createCanvas(W,H); const ctx = c.getContext('2d');
+R.drawMatch(ctx, m, W, H, null, 1);
+fs.writeFileSync('/downloads/edge_before.png', c.toBuffer('image/png'));
+console.log('cam', JSON.stringify(R.CAM));

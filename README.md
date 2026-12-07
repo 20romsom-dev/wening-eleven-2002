@@ -1,72 +1,19 @@
-# Touchline ’98 | خط التماس 98
+# STRIKER '98 — International 3D Football (Android APK)
 
-Original 1998-era 3D 11v11 retro football game for **Android (Landscape)** built from scratch in **Godot 4.3-stable** (`GL Compatibility` renderer, typed GDScript). Modeled behaviorally and visually on classic 1998 PlayStation football pacing while using **100% original code, procedural 3D low-poly geometry, procedural 64–256px textures, original UI chrome, synthesized SFX/crowd/music, and pre-baked offline Japanese & Egyptian Arabic commentary**.
+## Direct Android APK Download
+- **Download Signed APK (`6.4 MB`, offline with 265 Arabic commentary audio clips):**  
+  https://github.com/20romsom-dev/wening-eleven-2002/raw/main/download/STRIKER98.apk
 
----
+## Key Features & Upgrades
+- **Full 17 IFAB Laws of the Game**: Field of play & 3D cylindrical goalpost/crossbar bounces, offside, fouls, advantage, yellow/red cards, 5 substitutions (3 windows), `<7` player forfeit, stoppage time, Extra Time & Penalty Shootout, interactive Goal Kicks, Corners, Free Kicks (with 9.15m wall), Penalties, Throw-Ins, Kickoffs, and Dropped Balls.
+- **Realistic Football Physics**: Magnus curve & dipping top-spin, quadratic air drag (long 58m punts lose power to GK-catchable speeds while 13m close strikes are lethal), aerial duels & bullet headers, turf-skidding slide tackles (`SLIDE`), body-strength shoulder contact, realistic GK 1v1 positioning/saves/distribution, and screen-aligned directional passing.
+- **Egypt 1998 AFCON Champions (`egy`)**: Replaces Saudi Arabia in the 16-nation roster with Coach Mahmoud El-Gohary's 28 Feb 1998 AFCON Final winning XI (vs South Africa 2–0): `1 Nader El-Sayed, 4 Hany Ramzy, 5 Samir Kamouna, 2 Abdel-Zaher El-Saqqa, 6 Medhat Abdel-Hady, 8 Yasser Radwan, 14 Hazem Emam, 17 Ahmed Hassan, 3 Mohamed Emara, 20 Tarek Mostafa, 9 Hossam Hassan (c)` + 11 official squad substitutes (`egypt_1998_names.tsv`).
+- **3D Graphics, Stadiums & Players**: Per-player 3D hairstyles (8 styles), eye colors, skin tones, heights, builds, home/away kits + captain armbands, LOD1 mesh + render interpolation, 3-tier grandstands with GPU-animated cheering 3D supporters & waving flags, 8-lane Olympic running track, dynamic deforming 3D goal nets, referee + 2 assistant referees, and Instant Replays.
+- **Offline Arabic Commentary & CC0 Audio**: 265 embedded Arabic OGG commentary clips (204 cue groups, non-overlapping playback) + original CC0 procedural 1998 stadium synth music and pea-whistle SFX.
+- **Game Modes & Controls**: Exhibition, 16-Team World Cup '98 Tournament (Groups + Knockouts + Save), Formations/Substitutions, Settings, and 5-button context-sensitive touch controls (`SHOOT/TACKLE`, `PASS/PRESS`, `THRU/SWITCH`, `LOB/SLIDE`, `SPRINT`) with power charge bar.
 
-## Key Features
-- **100% Offline from First Launch**: Zero network calls, zero ads, zero accounts, zero storage permissions (`READ_EXTERNAL_STORAGE` / `INTERNET` not requested).
-- **1998 Gameplay Feel**: 60 Hz fixed physics simulation decoupled from 60 FPS / 30 FPS display modes, discrete-touch dribbling, weighted turn inertia, 120 ms input buffer for 1-touch passes, 4-substep swept ball collision against posts/crossbar/net, whole-ball line detection, pass-moment offside + active interference, body-before-ball fouls, advantage, Yellow / 2nd-Yellow-Red / Direct Red ejection (actual 10v11), and realistic Goalkeeper arc/reaction/parry/catch/rush logic.
-- **Retro Presentation + Sharp HUD**: Toggleable **Retro 4:3** (`480×360` 3D `SubViewport` with optional PS1 Bayer 4×4 dither) or **Wide** unstretched viewports while rendering crisp native-resolution HUD, translucent green radar, nameplates, bio/card cutscenes, and corner celebrations.
-- **Trilingual UI & Offline Dual Commentary**: Full **Arabic (RTL)**, **English**, and **Japanese** interface with bundled `NotoSans`, `NotoSansArabic`, and `IPAGothic` fonts; pre-baked offline **Japanese** and **Egyptian Arabic** commentary reading exact `MatchEvent.actor_id` with priority interruption and shirt-number/team fallback for edited players.
-- **Complete Playable Modes**: Exhibition (`1P vs CPU`, `1P vs 2P Local`, `CPU vs CPU`), 16-Team League (save/load), 16-Team World Cup (4 groups + knockout + ET/PK + save/load), 6 Training Drills (with Reset button), Pre/In-match Tactics & Substitutions (`4-4-2`, `4-3-3`, `3-5-2`, `4-2-3-1`), Edit Mode & Authorized Asset Pack Importer, Settings, and 8-Scenario Verification Lab.
-- **18 Original Teams × 23 Players & 4 Stadiums**: 16 national fictional squads + 2 All-Star squads (`414` players total), distinct tactical styles, verified home/away/GK kit-clash avoidance, and 4 stadiums including wet-turf rain physics.
-
----
-
-## Pinned Build Toolchain Versions
-- **Godot Engine**: `4.3.stable.official` (Linux x86_64 editor/CLI + matching `4.3.stable` Android export templates)
-- **OpenJDK**: `17.0.21` (`/usr/lib/jvm/java-17-openjdk-amd64`)
-- **Android SDK Platform / Build-Tools**: `android-34` / `build-tools 34.0.0` (`export_presets.cfg` configures `version/min_sdk=24` / Android 7.0 and `version/target_sdk=34`, verified via ADB on Android 7.0 API 24; note Godot 4.3's prebuilt non-Gradle debug template reports `sdkVersion:'21'` / `targetSdkVersion:'34'` via `aapt dump badging`)
-- **Android NDK**: `23.2.8568313`
-- **Asset Generation Dependencies** (build-time only): `python3` (`Pillow`, `NumPy`), `espeak-ng`, `ffmpeg` (`libvorbis`, `libx264`)
-
----
-
-## Reproducible CLI Build, Test & Export
-
-### 1. Regenerate Clean-Room Textures, Squads, SFX & Offline Commentary
+## Build from Source
 ```bash
-/usr/bin/python3 tools/generate_assets.py
+npm install
+bash ./build-apk.sh
 ```
-
-### 2. Run Headless Unit, Rules, Commentary & Profiling Tests
-```bash
-godot --headless --path . -s res://tests/test_headless_suite.gd
-```
-
-### 3. Run Visual Scenario Verification & Capture Gameplay Screenshots/MP4
-```bash
-xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --path . -s res://tests/capture_visual_proofs.gd
-```
-
-### 4. Build & Verify Android Debug APK
-```bash
-./tools/build_apk.sh
-```
-Outputs `Touchline98-android.apk` (`arm64-v8a` + `x86_64`), checks `apksigner` certificate and `aapt dump permissions`, and prints exact file size and SHA-256 checksum.
-
-### 5. Signing a Production Release APK (No Secrets in Git)
-Provide your release keystore via environment variables outside the repository:
-```bash
-export TOUCHLINE_RELEASE_KEYSTORE="/secure/path/touchline-release.jks"
-export TOUCHLINE_RELEASE_KEY_ALIAS="touchline_release"
-export TOUCHLINE_RELEASE_PASS="<keystore_password>"
-export TOUCHLINE_RELEASE_KEY_PASS="<key_password>"
-./tools/build_apk.sh
-```
-
-### 6. Install & Test Offline via ADB
-```bash
-adb install -r Touchline98-android.apk
-adb shell am start -n com.touchline98.retro/com.godot.game.GodotApp
-adb shell logcat -d -s godot:* Godot:* AndroidRuntime:E
-```
-
----
-
-## Documentation Index
-- [REFERENCE_NOTES.md](REFERENCE_NOTES.md) — 6-screenshot technical breakdown, *France ’98* vs *Final Ver.* comparison, measured vs tunable constants
-- [CONTROLS.md](CONTROLS.md) — Touch multitouch, Bluetooth/USB gamepad, keyboard test map, and assist/switch settings
-- [ASSET_LICENSES.md](ASSET_LICENSES.md) — Clean-room asset provenance, font licenses, and authorized pack importer spec
-- [TEST_REPORT.md](TEST_REPORT.md) — Headless test matrix, profiling numbers, APK inspection, and Android ADB test results

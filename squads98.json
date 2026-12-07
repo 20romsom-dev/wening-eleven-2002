@@ -1,0 +1,2179 @@
+{
+  "Brazil": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Cláudio Taffarel",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Cafu",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Aldair",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Júnior Baiano",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "MF",
+        "name": "César Sampaio",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "DF",
+        "name": "Roberto Carlos",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "MF",
+        "name": "Giovanni",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Dunga",
+        "cap": true
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Ronaldo",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "MF",
+        "name": "Rivaldo",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "MF",
+        "name": "Emerson",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "GK",
+        "name": "Carlos Germano",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "DF",
+        "name": "Zé Carlos",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "DF",
+        "name": "Marcelo Gonçalves",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "DF",
+        "name": "André Cruz",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "MF",
+        "name": "Zé Roberto",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "MF",
+        "name": "Doriva",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "MF",
+        "name": "Leonardo Araújo",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "MF",
+        "name": "Denílson",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "FW",
+        "name": "Bebeto",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "FW",
+        "name": "Edmundo",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Dida",
+        "cap": false
+      }
+    ]
+  },
+  "Argentina": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Carlos Roa",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Roberto Ayala",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "José Chamot",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Mauricio Pineda",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "MF",
+        "name": "Matías Almeyda",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "DF",
+        "name": "Roberto Sensini",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "FW",
+        "name": "Claudio López",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Diego Simeone",
+        "cap": true
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Gabriel Batistuta",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "MF",
+        "name": "Ariel Ortega",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "MF",
+        "name": "Juan Sebastián Verón",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "GK",
+        "name": "Germán Burgos",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "DF",
+        "name": "Pablo Paz",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "DF",
+        "name": "Nelson Vivas",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "MF",
+        "name": "Leonardo Astrada",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "MF",
+        "name": "Sergio Berti",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "GK",
+        "name": "Pablo Cavallero",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "FW",
+        "name": "Abel Balbo",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "FW",
+        "name": "Hernán Crespo",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "MF",
+        "name": "Marcelo Gallardo",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "FW",
+        "name": "Marcelo Delgado",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "DF",
+        "name": "Javier Zanetti",
+        "cap": false
+      }
+    ]
+  },
+  "France": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Bernard Lama",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Vincent Candela",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Bixente Lizarazu",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "MF",
+        "name": "Patrick Vieira",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Laurent Blanc",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "MF",
+        "name": "Youri Djorkaeff",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "MF",
+        "name": "Didier Deschamps",
+        "cap": true
+      },
+      {
+        "n": 8,
+        "pos": "DF",
+        "name": "Marcel Desailly",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Stéphane Guivarc'h",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "MF",
+        "name": "Zinedine Zidane",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "MF",
+        "name": "Robert Pires",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "FW",
+        "name": "Thierry Henry",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "MF",
+        "name": "Bernard Diomède",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "MF",
+        "name": "Alain Boghossian",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "DF",
+        "name": "Lilian Thuram",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "GK",
+        "name": "Fabien Barthez",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "MF",
+        "name": "Emmanuel Petit",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "DF",
+        "name": "Frank Leboeuf",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "MF",
+        "name": "Christian Karembeu",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "FW",
+        "name": "David Trezeguet",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "FW",
+        "name": "Christophe Dugarry",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Lionel Charbonnier",
+        "cap": false
+      }
+    ]
+  },
+  "Italy": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Francesco Toldo",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Giuseppe Bergomi",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Paolo Maldini",
+        "cap": true
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Fabio Cannavaro",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Alessandro Costacurta",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "DF",
+        "name": "Alessandro Nesta",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "DF",
+        "name": "Gianluca Pessotto",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "DF",
+        "name": "Moreno Torricelli",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "MF",
+        "name": "Demetrio Albertini",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "FW",
+        "name": "Alessandro Del Piero",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "MF",
+        "name": "Dino Baggio",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "GK",
+        "name": "Gianluca Pagliuca",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "MF",
+        "name": "Sandro Cois",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "MF",
+        "name": "Luigi Di Biagio",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "MF",
+        "name": "Angelo Di Livio",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "MF",
+        "name": "Roberto Di Matteo",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "MF",
+        "name": "Francesco Moriero",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "FW",
+        "name": "Roberto Baggio",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "FW",
+        "name": "Filippo Inzaghi",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "FW",
+        "name": "Enrico Chiesa",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "FW",
+        "name": "Christian Vieri",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Gianluigi Buffon",
+        "cap": false
+      }
+    ]
+  },
+  "Germany": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Andreas Köpke",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Christian Wörns",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Jörg Heinrich",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Jürgen Kohler",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Thomas Helmer",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "DF",
+        "name": "Olaf Thon",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "MF",
+        "name": "Andreas Möller",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "DF",
+        "name": "Lothar Matthäus",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Ulf Kirsten",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "MF",
+        "name": "Thomas Häßler",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "FW",
+        "name": "Olaf Marschall",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "GK",
+        "name": "Oliver Kahn",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "MF",
+        "name": "Jens Jeremies",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "DF",
+        "name": "Markus Babbel",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "MF",
+        "name": "Steffen Freund",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "MF",
+        "name": "Dietmar Hamann",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "DF",
+        "name": "Christian Ziege",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "FW",
+        "name": "Jürgen Klinsmann",
+        "cap": true
+      },
+      {
+        "n": 19,
+        "pos": "DF",
+        "name": "Stefan Reuter",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "FW",
+        "name": "Oliver Bierhoff",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "DF",
+        "name": "Michael Tarnat",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Jens Lehmann",
+        "cap": false
+      }
+    ]
+  },
+  "England": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "David Seaman",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Sol Campbell",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Graeme Le Saux",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "MF",
+        "name": "Paul Ince",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Tony Adams",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "DF",
+        "name": "Gareth Southgate",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "MF",
+        "name": "David Beckham",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "David Batty",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Alan Shearer",
+        "cap": true
+      },
+      {
+        "n": 10,
+        "pos": "FW",
+        "name": "Teddy Sheringham",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "MF",
+        "name": "Steve McManaman",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "DF",
+        "name": "Gary Neville",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "GK",
+        "name": "Nigel Martyn",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "MF",
+        "name": "Darren Anderton",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "MF",
+        "name": "Paul Merson",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "MF",
+        "name": "Paul Scholes",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "MF",
+        "name": "Rob Lee",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "DF",
+        "name": "Martin Keown",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "FW",
+        "name": "Les Ferdinand",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "FW",
+        "name": "Michael Owen",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "DF",
+        "name": "Rio Ferdinand",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Tim Flowers",
+        "cap": false
+      }
+    ]
+  },
+  "Netherlands": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Edwin van der Sar",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Michael Reiziger",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Jaap Stam",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Frank de Boer",
+        "cap": true
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Arthur Numan",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "MF",
+        "name": "Wim Jonk",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "MF",
+        "name": "Ronald de Boer",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "FW",
+        "name": "Dennis Bergkamp",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Patrick Kluivert",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "MF",
+        "name": "Clarence Seedorf",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "MF",
+        "name": "Phillip Cocu",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "MF",
+        "name": "Boudewijn Zenden",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "DF",
+        "name": "André Ooijer",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "MF",
+        "name": "Marc Overmars",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "DF",
+        "name": "Winston Bogarde",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "MF",
+        "name": "Edgar Davids",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "FW",
+        "name": "Pierre van Hooijdonk",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "GK",
+        "name": "Ed de Goey",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "DF",
+        "name": "Giovanni van Bronckhorst",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "MF",
+        "name": "Aron Winter",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "FW",
+        "name": "Jimmy Floyd Hasselbaink",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Ruud Hesp",
+        "cap": false
+      }
+    ]
+  },
+  "Spain": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Andoni Zubizarreta",
+        "cap": true
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Albert Ferrer",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Agustín Aranzábal",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Rafael Alkorta",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Abelardo Fernández",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "MF",
+        "name": "Fernando Hierro",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "FW",
+        "name": "Fernando Morientes",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Julen Guerrero",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Juan Antonio Pizzi",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "FW",
+        "name": "Raúl",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "FW",
+        "name": "Alfonso Pérez",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "DF",
+        "name": "Sergi Barjuán",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "GK",
+        "name": "Santiago Cañizares",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "DF",
+        "name": "Iván Campo",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "DF",
+        "name": "Carlos Aguilera",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "MF",
+        "name": "Albert Celades",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "MF",
+        "name": "Joseba Etxeberria",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "MF",
+        "name": "Guillermo Amor",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "FW",
+        "name": "Kiko",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "DF",
+        "name": "Miguel Ángel Nadal",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "MF",
+        "name": "Luis Enrique",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "José Francisco Molina",
+        "cap": false
+      }
+    ]
+  },
+  "Japan": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Nobuyuki Kojima",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Akira Narahashi",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Naoki Soma",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Masami Ihara",
+        "cap": true
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Norio Omura",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "MF",
+        "name": "Motohiro Yamaguchi",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "MF",
+        "name": "Teruyoshi Itō",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Hidetoshi Nakata",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Masashi Nakayama",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "MF",
+        "name": "Hiroshi Nanami",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "MF",
+        "name": "Shinji Ono",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "FW",
+        "name": "Wagner Lopes",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "MF",
+        "name": "Toshihiro Hattori",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "FW",
+        "name": "Masayuki Okano",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "MF",
+        "name": "Hiroaki Morishima",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "DF",
+        "name": "Toshihide Saito",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "DF",
+        "name": "Yutaka Akita",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "FW",
+        "name": "Shoji Jo",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "DF",
+        "name": "Eisuke Nakanishi",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "GK",
+        "name": "Yoshikatsu Kawaguchi",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "GK",
+        "name": "Seigo Narazaki",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "MF",
+        "name": "Takashi Hirano",
+        "cap": false
+      }
+    ]
+  },
+  "South Korea": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Kim Byung-ji",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "MF",
+        "name": "Choi Sung-yong",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Lee Lim-saeng",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Choi Young-il",
+        "cap": true
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Lee Min-sung",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "MF",
+        "name": "Yoo Sang-chul",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "MF",
+        "name": "Kim Do-keun",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Noh Jung-yoon",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Kim Do-hoon",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "FW",
+        "name": "Choi Yong-soo",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "FW",
+        "name": "Seo Jung-won",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "DF",
+        "name": "Lee Sang-hun",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "DF",
+        "name": "Kim Tae-young",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "MF",
+        "name": "Ko Jong-soo",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "MF",
+        "name": "Lee Sang-yoon",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "DF",
+        "name": "Jang Hyung-seok",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "MF",
+        "name": "Ha Seok-ju",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "FW",
+        "name": "Hwang Sun-hong",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "DF",
+        "name": "Jang Dae-il",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "DF",
+        "name": "Hong Myung-bo",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "FW",
+        "name": "Lee Dong-gook",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Seo Dong-myung",
+        "cap": false
+      }
+    ]
+  },
+  "Mexico": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Jorge Campos",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Claudio Suárez",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Joel Sánchez",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "MF",
+        "name": "Germán Villa",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Duilio Davino",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "MF",
+        "name": "Marcelino Bernal",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "MF",
+        "name": "Ramón Ramírez",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Alberto García Aspe",
+        "cap": true
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Ricardo Peláez",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "FW",
+        "name": "Luis García",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "FW",
+        "name": "Cuauhtémoc Blanco",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "GK",
+        "name": "Oswaldo Sánchez",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "MF",
+        "name": "Pável Pardo",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "MF",
+        "name": "Raúl Lara",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "FW",
+        "name": "Luis Hernández",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "DF",
+        "name": "Isaac Terrazas",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "FW",
+        "name": "Francisco Palencia",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "DF",
+        "name": "Salvador Carmona",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "MF",
+        "name": "Braulio Luna",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "MF",
+        "name": "Jaime Ordiales",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "MF",
+        "name": "Jesús Arellano",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Óscar Pérez Rojas",
+        "cap": false
+      }
+    ]
+  },
+  "Nigeria": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Peter Rufai",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Mobi Oparaku",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Celestine Babayaro",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "FW",
+        "name": "Nwankwo Kanu",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Uche Okechukwu",
+        "cap": true
+      },
+      {
+        "n": 6,
+        "pos": "DF",
+        "name": "Taribo West",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "MF",
+        "name": "Finidi George",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Mutiu Adepoju",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Rashidi Yekini",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "MF",
+        "name": "Jay-Jay Okocha",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "MF",
+        "name": "Garba Lawal",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "GK",
+        "name": "Willy Okpara",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "MF",
+        "name": "Tijani Babangida",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "FW",
+        "name": "Daniel Amokachi",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "MF",
+        "name": "Sunday Oliseh",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "DF",
+        "name": "Uche Okafor",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "DF",
+        "name": "Augustine Eguavoen",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "MF",
+        "name": "Wilson Oruma",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "DF",
+        "name": "Benedict Iroha",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "FW",
+        "name": "Victor Ikpeba",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "DF",
+        "name": "Godwin Okpara",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Abiodun Baruwa",
+        "cap": false
+      }
+    ]
+  },
+  "Cameroon": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Jacques Songo'o",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Joseph Elanga",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Pierre Womé",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Rigobert Song",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Raymond Kalla",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "DF",
+        "name": "Pierre Njanka",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "FW",
+        "name": "François Omam-Biyik",
+        "cap": true
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Didier Angibeaud",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Alphonse Tchami",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "FW",
+        "name": "Patrick Mboma",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "FW",
+        "name": "Samuel Eto'o",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "DF",
+        "name": "Lauren",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "DF",
+        "name": "Patrice Abanda",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "MF",
+        "name": "Augustine Simo",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "MF",
+        "name": "Joseph N'Do",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "GK",
+        "name": "William Andem",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "DF",
+        "name": "Michel Pensée",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "FW",
+        "name": "Samuel Ipoua",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "MF",
+        "name": "Marcel Mahouvé",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "MF",
+        "name": "Salomon Olembé",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "FW",
+        "name": "Joseph-Désiré Job",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Alioum Boukar",
+        "cap": false
+      }
+    ]
+  },
+  "Egypt": {
+    "source": "1998 Africa Cup of Nations Champions (Burkina Faso, 28 Feb 1998 Final: South Africa 0-2 Egypt, Coach Mahmoud El-Gohary)",
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Nader El-Sayed",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Hany Ramzy",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Samir Kamouna",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Abdel-Zaher El-Saqqa",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "DF",
+        "name": "Medhat Abdel-Hady",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Yasser Radwan",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "MF",
+        "name": "Hazem Emam",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "MF",
+        "name": "Ahmed Hassan",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "MF",
+        "name": "Mohamed Emara",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "FW",
+        "name": "Tarek Mostafa",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Hossam Hassan",
+        "cap": true
+      },
+      {
+        "n": 16,
+        "pos": "GK",
+        "name": "Essam El-Hadary",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "DF",
+        "name": "Mohamed Youssef",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "DF",
+        "name": "Sami El-Sheshini",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "DF",
+        "name": "Amr Fahim",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "MF",
+        "name": "Abdel Sattar Sabry",
+        "cap": false
+      },
+      {
+        "n": 11,
+        "pos": "MF",
+        "name": "Yasser Rayyan",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "MF",
+        "name": "Hady Khashaba",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "FW",
+        "name": "Walid Salah El-Din",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "FW",
+        "name": "Mohamed Abdelnasser",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "FW",
+        "name": "Osama Nabih",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Ahmed Saber",
+        "cap": false
+      }
+    ]
+  },
+  "Croatia": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Dražen Ladić",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "FW",
+        "name": "Petar Krpan",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Anthony Šerić",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Igor Štimac",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "DF",
+        "name": "Goran Jurić",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "DF",
+        "name": "Slaven Bilić",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "MF",
+        "name": "Aljoša Asanović",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Robert Prosinečki",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Davor Šuker",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "MF",
+        "name": "Zvonimir Boban",
+        "cap": true
+      },
+      {
+        "n": 11,
+        "pos": "MF",
+        "name": "Silvio Marić",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "GK",
+        "name": "Marijan Mrmić",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "MF",
+        "name": "Mario Stanić",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "MF",
+        "name": "Zvonimir Soldo",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "DF",
+        "name": "Igor Tudor",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "FW",
+        "name": "Ardian Kozniku",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "DF",
+        "name": "Robert Jarni",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "MF",
+        "name": "Zoran Mamić",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "FW",
+        "name": "Goran Vlaović",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "DF",
+        "name": "Dario Šimić",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "MF",
+        "name": "Krunoslav Jurčić",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Vladimir Vasilj",
+        "cap": false
+      }
+    ]
+  },
+  "Romania": {
+    "players": [
+      {
+        "n": 1,
+        "pos": "GK",
+        "name": "Dumitru Stângaciu",
+        "cap": false
+      },
+      {
+        "n": 2,
+        "pos": "DF",
+        "name": "Dan Petrescu",
+        "cap": false
+      },
+      {
+        "n": 3,
+        "pos": "DF",
+        "name": "Cristian Dulca",
+        "cap": false
+      },
+      {
+        "n": 4,
+        "pos": "DF",
+        "name": "Anton Doboș",
+        "cap": false
+      },
+      {
+        "n": 5,
+        "pos": "MF",
+        "name": "Constantin Gâlcă",
+        "cap": false
+      },
+      {
+        "n": 6,
+        "pos": "DF",
+        "name": "Gheorghe Popescu",
+        "cap": false
+      },
+      {
+        "n": 7,
+        "pos": "FW",
+        "name": "Marius Lăcătuș",
+        "cap": false
+      },
+      {
+        "n": 8,
+        "pos": "MF",
+        "name": "Dorinel Munteanu",
+        "cap": false
+      },
+      {
+        "n": 9,
+        "pos": "FW",
+        "name": "Viorel Moldovan",
+        "cap": false
+      },
+      {
+        "n": 10,
+        "pos": "MF",
+        "name": "Gheorghe Hagi",
+        "cap": true
+      },
+      {
+        "n": 11,
+        "pos": "FW",
+        "name": "Adrian Ilie",
+        "cap": false
+      },
+      {
+        "n": 12,
+        "pos": "GK",
+        "name": "Bogdan Stelea",
+        "cap": false
+      },
+      {
+        "n": 13,
+        "pos": "DF",
+        "name": "Liviu Ciobotariu",
+        "cap": false
+      },
+      {
+        "n": 14,
+        "pos": "FW",
+        "name": "Radu Niculescu",
+        "cap": false
+      },
+      {
+        "n": 15,
+        "pos": "MF",
+        "name": "Lucian Marinescu",
+        "cap": false
+      },
+      {
+        "n": 16,
+        "pos": "MF",
+        "name": "Gabriel Popescu",
+        "cap": false
+      },
+      {
+        "n": 17,
+        "pos": "FW",
+        "name": "Ilie Dumitrescu",
+        "cap": false
+      },
+      {
+        "n": 18,
+        "pos": "MF",
+        "name": "Iulian Filipescu",
+        "cap": false
+      },
+      {
+        "n": 19,
+        "pos": "MF",
+        "name": "Ovidiu Stîngă",
+        "cap": false
+      },
+      {
+        "n": 20,
+        "pos": "DF",
+        "name": "Tibor Selymes",
+        "cap": false
+      },
+      {
+        "n": 21,
+        "pos": "FW",
+        "name": "Gheorghe Craioveanu",
+        "cap": false
+      },
+      {
+        "n": 22,
+        "pos": "GK",
+        "name": "Florin Prunea",
+        "cap": false
+      }
+    ]
+  }
+}

@@ -972,11 +972,12 @@
         }
       }
       // Driven/curled aerial corner into the danger zone (6-13m from goal line)
-      let tx = d * (F.HL - (7.5 + (1 - pw) * 4.5));
-      let ty = rnd(-4.5, 4.5);
+      let tx = d * (F.HL - (8.0 + (1 - pw) * 4.5));
+      let ty = rnd(-4.2, 4.2);
       if (ax != null && ay != null) {
-        tx = clamp(d * (F.HL - 9.0) + ax * 5.0, d * (F.HL - 15), d * (F.HL - 4));
-        ty = clamp(ay * 7.5, -9, 9);
+        const xA = d * (F.HL - 15), xB = d * (F.HL - 4.5);
+        tx = clamp(d * (F.HL - 9.0) + ax * 4.5, Math.min(xA, xB), Math.max(xA, xB));
+        ty = clamp(ay * 7.5, -8.5, 8.5);
       }
       let target = null, td = 1e9;
       for (const q of this.players) {
@@ -984,16 +985,23 @@
         const dd = hyp(q.x - tx, q.y - ty);
         if (dd < td) { td = dd; target = q; }
       }
-      if (target && td < 9) { tx = target.x + d * 0.8; ty = target.y; }
+      if (target && td < 9.5) { tx = target.x + d * 0.6; ty = target.y; }
+      b.owner = null;
+      b.x = d * (F.HL - 0.65);
+      b.y = Math.sign(b.y || 1) * (F.HW - 0.65);
+      b.z = F.ballR;
       const dx = tx - b.x, dy = ty - b.y, dist = hyp(dx, dy) || 1;
       const ang = Math.atan2(dy, dx);
-      const speed = clamp(14 + dist * 0.25, 16, 23);
-      const vz = clamp(6.0 + dist * 0.08, 6.2, 8.8);
-      const inswing = -Math.sign(b.y || 1) * d * 4.2; // Magnus curl into the box!
+      const speed = clamp(13.5 + dist * 0.24, 15.5, 22.5);
+      const vz = clamp(5.8 + dist * 0.08, 6.0, 8.6);
+      const inswing = -Math.sign(b.y || 1) * d * 3.8;
       p.facing = ang;
-      this.kick(p, Math.cos(ang) * speed, Math.sin(ang) * speed, vz, {
-        kind: 'cross', z: F.ballR, cool: 0.7, spinZ: inswing, lastPasser: p, passTarget: target, offside: null
-      });
+      p.kickAnim = 0.36; p.kickKind = 'cross'; p.kickCool = 0.85;
+      b.vx = Math.cos(ang) * speed; b.vy = Math.sin(ang) * speed; b.vz = vz;
+      b.spinZ = inswing; b.spinTop = 0.4;
+      b.lastTouch = p; b.lastTouchHow = 'foot';
+      this.looseCooldown = 0.12;
+      this.lastPasser = p; this.passTarget = target; this.passAge = 0;
       this.restartUntouched = { taker: p, kind: 'corner', directGoalAllowed: true };
       if (target && target.team === this.userTeam) this.controlled = target.idx;
     }
@@ -1938,19 +1946,20 @@
               const yc = b.y + b.vy * tg * 0.92 + 0.5 * (b.spinZ || 0) * 1.4 * tg * tg;
               const zc = b.z + b.vz * tg - 0.5 * (9.81 + (b.spinTop || 0) * 1.5) * tg * tg;
               if (Math.abs(yc) < F.goalHalf + 1.1 && zc < F.goalH + 0.65 && zc > -0.5) {
-                const react = clamp(0.21 - (p.gkStat - 75) * 0.0022, 0.13, 0.27);
+                const react = clamp(0.20 - (p.gkStat - 75) * 0.0022, 0.12, 0.26);
                 const diveTime = Math.max(0.02, tg - react);
                 const high = zc > 1.35;
-                // Reach scales with GK rating & available flight time (long-range shots give huge diveTime -> easily saved!)
                 const reach = (1.72 + diveTime * 3.95) * p.gkMul * (high ? 0.88 : 1.0);
                 const need = Math.abs(yc - p.y);
                 const ratio = need / Math.max(0.35, reach);
-                // Slow/long-range shots arriving under 15 m/s are almost always saved if within reach
                 const slowBonus = shotSp < 15.5 ? 0.20 : shotSp > 25 ? -0.14 : 0;
                 const prob = clamp((ratio < 0.55 ? 0.94 : ratio < 0.88 ? 0.78 : ratio < 1.08 ? 0.34 : 0.05) + slowBonus, 0.03, 0.98);
                 p.saveWillStop = Math.random() < prob;
-                p.divePlan = { y: clamp(yc, -F.goalHalf - 0.2, F.goalHalf + 0.2), z: zc, side: yc >= p.y ? 1 : -1, high };
-                p.dive = 0.62; p.diveSide = p.divePlan.side; p.diveHigh = high;
+                const visSide = (yc >= p.y ? 1 : -1) * (-d);
+                p.divePlan = { y: clamp(yc, -F.goalHalf - 0.2, F.goalHalf + 0.2), z: zc, side: visSide, high };
+                if (tg < 0.62 && need > 0.65) {
+                  p.dive = 0.55; p.diveSide = visSide; p.diveHigh = high;
+                }
                 this.saveDecided = true;
               }
             }
@@ -2928,13 +2937,16 @@
       return best;
     }
 
-    // Helper: if user taps Pass/Shoot/Through/Lob when ball is loose within 3.2m of controlled player, claim & execute!
+    // Helper: if user taps Pass/Shoot/Through/Lob when ANY user teammate owns the ball or ball is loose within 3.4m, claim & execute!
     claimNearbyForAction() {
-      const p = this.userPlayer();
       const b = this.ball;
+      if (b.owner && b.owner.team === this.userTeam && !b.owner.off && b.owner.stun <= 0 && b.owner.fall <= 0) {
+        this.controlled = b.owner.idx;
+        return b.owner;
+      }
+      const p = this.userPlayer();
       if (!p || p.off || p.stun > 0 || p.fall > 0) return null;
-      if (b.owner === p) return p;
-      if (!b.owner && b.z < 2.4 && hyp(p.x - b.x, p.y - b.y) < 3.2) {
+      if (!b.owner && b.z < 2.4 && hyp(p.x - b.x, p.y - b.y) < 3.4) {
         b.owner = p;
         return p;
       }
@@ -2945,7 +2957,7 @@
       if (this.state === 'restart') return this.userRestartAction('pass', power, ax, ay);
       if (this.state === 'shootout') { this.pso.timer = 0; return true; }
       const p = this.claimNearbyForAction();
-      if (!p || p.kickCool > 0) return false;
+      if (!p || p.kickCool > 0.16) return false;
       const pw = clamp(power == null ? 0.58 : power, 0.25, 1);
 
       if (ax != null && ay != null && hyp(ax, ay) > 0.20) {

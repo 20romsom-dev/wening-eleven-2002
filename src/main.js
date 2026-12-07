@@ -125,6 +125,7 @@
         S.tactic = S.match.tactic;
         return;
       }
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       handleMatchDown(e.pointerId, p);
     } else {
       handleTap(p);
@@ -140,23 +141,24 @@
   function onUp(e) {
     if (S.screen !== 'match') return;
     e.preventDefault();
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
     handleMatchUp(e.pointerId);
   }
 
   function handleMatchDown(id, p) {
     const ui = S.ui;
-    // Check action buttons first (generous 1.22x hit radius so thumb taps NEVER miss!)
+    // Check action buttons first (generous 1.25x hit radius so thumb taps NEVER miss!)
     let bestBtn = null, bd = 1e9;
     for (const b of ui.buttons) {
       const d = Math.hypot(p.x - b.x, p.y - b.y);
-      if (d < b.r * 1.22 && d < bd) { bd = d; bestBtn = b; }
+      if (d < b.r * 1.25 && d < bd) { bd = d; bestBtn = b; }
     }
     if (bestBtn) {
       S.pointer[id] = { kind: 'btn', btn: bestBtn.id };
       press(bestBtn.id);
       return;
     }
-    if (p.x < W * 0.52) {
+    if (p.x < W * 0.54) {
       const r = ui.dpad.r * 0.85;
       const ox = Math.min(W * 0.48, Math.max(r + 8, p.x));
       const oy = Math.min(H - 8, Math.max(r + 8, p.y));
@@ -184,8 +186,13 @@
   function handleMatchUp(id) {
     const st = S.pointer[id];
     if (st && st.kind === 'btn') release(st.btn);
-    if (st && st.kind === 'pad') { st.vx = 0; st.vy = 0; updatePad(); S.ui.dpad.active = false; }
     delete S.pointer[id];
+    if (st && st.kind === 'pad') {
+      let hasPad = false;
+      for (const k in S.pointer) if (S.pointer[k].kind === 'pad') hasPad = true;
+      S.ui.dpad.active = hasPad;
+      updatePad();
+    }
   }
 
   function updatePad() {

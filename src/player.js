@@ -464,17 +464,17 @@
       parse.tex.anisotropy = 4;
     }
     if (!parse.kitMat) {
-      const km = new T.MeshLambertMaterial({ vertexColors: true });
+      const km = new T.MeshPhongMaterial({ vertexColors: true, shininess: 18, specular: new T.Color(0x22262e) });
       km.onBeforeCompile = (sh) => {
         sh.vertexShader = 'attribute vec3 kitA;\nattribute vec3 kitB;\nattribute float kitT;\n' +
           sh.vertexShader.replace('#include <color_vertex>',
             '#include <color_vertex>\n\tvColor.rgb = mix(kitA, kitB, smoothstep(0.32, 0.68, kitT));');
       };
-      km.customProgramCacheKey = () => 'we-kit';
+      km.customProgramCacheKey = () => 'we-kit-phong';
       parse.kitMat = km;
     }
     const kitMat = parse.kitMat;
-    const headMat = new T.MeshLambertMaterial({ map: parse.tex, color: new T.Color(cfg.headTint || '#ffffff') });
+    const headMat = new T.MeshPhongMaterial({ map: parse.tex, color: new T.Color(cfg.headTint || '#ffffff'), shininess: 14, specular: new T.Color(0x26201c) });
     const mesh = new T.SkinnedMesh(geo, kitMat);
     const headMesh = new T.SkinnedMesh(B.headGeo, headMat);
     const lodMesh = new T.SkinnedMesh(lod1Geo, kitMat);

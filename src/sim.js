@@ -607,6 +607,27 @@
         return;
       }
 
+      // Broadcast Dead-Ball Transition (~1.0s pause so user clearly sees throw-in/corner/goalkick/foul/offside before reset!)
+      if (this.state === 'deadball') {
+        this.stateTimer -= dt;
+        const b = this.ball;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.z = Math.max(F.ballR, b.z + b.vz * dt);
+        b.vx *= Math.pow(0.18, dt); b.vy *= Math.pow(0.18, dt);
+        if (b.z > F.ballR) b.vz -= 22 * dt; else { b.z = F.ballR; b.vz = 0; }
+        for (const p of this.players) {
+          if (p.off) continue;
+          p.vx *= Math.pow(0.08, dt); p.vy *= Math.pow(0.08, dt);
+          p.x += p.vx * dt; p.y += p.vy * dt;
+        }
+        this.updateOfficials(dt);
+        if (this.stateTimer <= 0 && this.queuedRestart) {
+          const qr = this.queuedRestart;
+          this.queuedRestart = null;
+          this.setRestart(qr.kind, qr.team, qr.x, qr.y, qr.indirect);
+        }
+        return;
+      }
+
       // Kickoff, Restart, and Goal celebration states
       if (this.state === 'kickoff' || this.state === 'restart' || this.state === 'goal') {
         this.stateTimer -= dt;
@@ -2433,26 +2454,40 @@
 
       if (Math.abs(b.x) > lineX) {
         b.owner = null;
-        const last = b.lastTouch ? b.lastTouch.team : 0;
+        const last = b.lastTouch ? b.lastTouch.team : (this.lastPasser ? this.lastPasser.team : 0);
         const attackingTeam = Math.sign(b.x) === Math.sign(this.dir[0]) ? 0 : 1;
         const lmIdx = Math.sign(b.x) > 0 ? 0 : 1;
-        this.linesmen[lmIdx].flagUp = 1.6;
+        this.linesmen[lmIdx].flagUp = 1.8;
+        this.emitWhistle('short');
         if (last === attackingTeam) {
-          this.setRestart('goalkick', 1 - attackingTeam, Math.sign(b.x) * (F.HL - 5.5), Math.sign(b.y || 1) * 4.5);
+          this.queueRestart('goalkick', 1 - attackingTeam, Math.sign(b.x) * (F.HL - 5.5), Math.sign(b.y || 1) * 4.5, false, 1.0);
         } else {
           this.corners[attackingTeam]++;
-          this.setRestart('corner', attackingTeam, Math.sign(b.x) * (F.HL - 0.55), b.y >= 0 ? F.HW - 0.55 : -F.HW + 0.55);
+          this.queueRestart('corner', attackingTeam, Math.sign(b.x) * (F.HL - 0.55), b.y >= 0 ? F.HW - 0.55 : -F.HW + 0.55, false, 1.0);
         }
         return;
       }
 
       if (Math.abs(b.y) > lineY) {
         b.owner = null;
-        const last = b.lastTouch ? b.lastTouch.team : 0;
+        const last = b.lastTouch ? b.lastTouch.team : (this.lastPasser ? this.lastPasser.team : 0);
         const lmIdx = b.y < 0 ? 0 : 1;
-        this.linesmen[lmIdx].flagUp = 1.6;
-        this.setRestart('throwin', 1 - last, clamp(b.x, -F.HL + 1.5, F.HL - 1.5), Math.sign(b.y) * F.HW);
+        this.linesmen[lmIdx].flagUp = 1.8;
+        this.emitWhistle('short');
+        this.queueRestart('throwin', 1 - last, clamp(b.x, -F.HL + 1.5, F.HL - 1.5), Math.sign(b.y) * F.HW, false, 0.95);
       }
+    }
+
+    queueRestart(kind, team, x, y, indirect, delay) {
+      this.pending = null;
+      this.ball.owner = null;
+      this.state = 'deadball';
+      this.stateTimer = delay != null ? delay : 1.0;
+      this.queuedRestart = { kind, team, x, y, indirect: !!indirect };
+      const label = kind === 'throwin' ? 'THROW IN' : kind === 'corner' ? 'CORNER' :
+        kind === 'freekick' ? (indirect ? 'INDIRECT FREE KICK' : 'FREE KICK') :
+        kind === 'penalty' ? 'PENALTY' : 'GOAL KICK';
+      this.pushEvent(label + '  ' + this.teams[team].abbr, 'restart');
     }
 
     setRestart(kind, team, x, y, indirect) {

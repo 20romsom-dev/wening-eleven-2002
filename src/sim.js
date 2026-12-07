@@ -1503,9 +1503,15 @@
         tx = base.x * 0.58 + b.x * 0.42 + d * 8;
         ty = base.y * 0.74 + b.y * 0.26;
         if (p.role === 'ST' || p.role === 'LW' || p.role === 'RW') {
-          tx = b.x * 0.45 + d * (p.role === 'ST' ? 25 : 21);
-          ty = p.fy * 22 + b.y * 0.12;
-          if (ballAdv > 0.28) { tx = d * 41; ty = p.fy * (p.role === 'ST' ? 11 : 22) + b.y * 0.1; }
+          const baseTx = b.x * 0.45 + d * (p.role === 'ST' ? 25 : 21);
+          const baseTy = p.fy * 22 + b.y * 0.12;
+          const runTx = d * 41;
+          const runTy = p.fy * (p.role === 'ST' ? 11 : 22) + b.y * 0.1;
+          // Baseline #1: Smooth continuous transition between support role and run behind defense (zero 9.6m threshold jump!)
+          const uAdv = clamp((ballAdv - 0.14) / 0.28, 0, 1);
+          const blend = uAdv * uAdv * (3 - 2 * uAdv);
+          tx = baseTx + (runTx - baseTx) * blend;
+          ty = baseTy + (runTy - baseTy) * blend;
           const line = this.offsideLine(p.team);
           if (tx * d > line - 0.7) tx = d * (line - 0.7);
         } else if (p.role === 'LM' || p.role === 'RM') {
@@ -1735,13 +1741,14 @@
         if (dd < rd) { rd = dd; runner = q; }
       }
       this.passesAttempted[p.team]++;
+      const aimedBack = (tx - p.x) * this.dir[p.team] < -4.0;
       this.kick(p, Math.cos(ang) * speed, Math.sin(ang) * speed, loft ? clamp(dist * 0.24, 4.5, 8.5) : 0, {
         kind: loft ? 'cross' : 'pass',
         delay: 0.015,
         z: F.ballR,
         lastPasser: p,
         passTarget: runner,
-        backpassTeam: (!p.isGK && !loft) ? p.team : null
+        backpassTeam: (!p.isGK && !loft && (aimedBack || (runner && runner.isGK))) ? p.team : null
       });
     }
 
@@ -2995,7 +3002,7 @@
 
     userPass(power, ax, ay) {
       if (this.state === 'restart') return this.userRestartAction('pass', power, ax, ay);
-      if (this.state === 'shootout') { this.pso.timer = 0; return true; }
+      if (this.state === 'shootout') { if (this.pso && this.pso.phase === 'aim') this.pso.timer = 0; return true; }
       const p = this.claimNearbyForAction();
       if (!p || p.kickCool > 0.16) return false;
       const pw = clamp(power == null ? 0.58 : power, 0.25, 1);
@@ -3079,7 +3086,7 @@
 
     userShoot(power, ax, ay, height) {
       if (this.state === 'restart') return this.userRestartAction('shoot', power, ax, ay);
-      if (this.state === 'shootout') { this.pso.timer = 0; return true; }
+      if (this.state === 'shootout') { if (this.pso && this.pso.phase === 'aim') this.pso.timer = 0; return true; }
       const p = this.claimNearbyForAction();
       if (!p || p.kickCool > 0) return false;
       const d = this.dir[p.team];

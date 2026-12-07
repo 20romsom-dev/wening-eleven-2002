@@ -206,8 +206,8 @@
     if (S.keys['ArrowRight'] || S.keys['d'] || S.keys['D']) x += 1;
     if (S.keys['ArrowUp'] || S.keys['w'] || S.keys['W']) y -= 1;
     if (S.keys['ArrowDown'] || S.keys['s'] || S.keys['S']) y += 1;
-    const l = Math.hypot(x, y);
-    if (l > 1) { x /= l; y /= l; }
+    let l = Math.hypot(x, y);
+    if (l > 1) { x /= l; y /= l; l = 1; }
     S.ui.autoSprint = false;
     const DEAD = 0.11;
     if (l > DEAD) {

@@ -1090,7 +1090,7 @@
       scene.add(rain);
     }
 
-    ballMesh = new T.Mesh(new T.SphereGeometry(0.135, 16, 12), new T.MeshLambertMaterial({ map: ballTexture(m.ballStyle || 0) }));
+    ballMesh = new T.Mesh(new T.SphereGeometry(F.ballR, 16, 12), new T.MeshPhongMaterial({ map: ballTexture(m.ballStyle || 0), shininess: 28 }));
     ballMesh.castShadow = true;
     scene.add(ballMesh);
 
@@ -1482,8 +1482,13 @@
       } else {
         ballMesh.position.set(bx, Math.max(F.ballR, bz), -by);
       }
-      ballMesh.rotation.x -= Math.hypot(b.vx, b.vy) * dt * 1.8;
-      ballMesh.rotation.z += Math.hypot(b.vx, b.vy) * dt * 0.5;
+      const bSpd = Math.hypot(b.vx, b.vy);
+      if (bSpd > 0.08) {
+        // Baseline #4: True 3D rolling axis = cross(UP(0,1,0), vel(vx, 0, -vy)) = (-vy, 0, -vx)
+        const ax = -b.vy / bSpd, az = -b.vx / bSpd;
+        _pv.set(ax, 0, az).normalize();
+        ballMesh.rotateOnWorldAxis(_pv, (bSpd * dt) / Math.max(0.08, F.ballR));
+      }
     }
 
     // Dynamic 3D Net Ripple when goals are scored!

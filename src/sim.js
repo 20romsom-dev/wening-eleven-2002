@@ -2852,23 +2852,23 @@
         const dist = hyp(dx, dy);
         if (dist < 1.8 || dist > maxDist) continue;
         const dot = (dx * ux + dy * uy) / dist;
-        if (dot < 0.45) continue; // 63° half-angle cone around stick direction
+        if (dot < 0.25) continue; // 75° half-angle cone around stick direction so passes reliably lock onto teammates!
         let op = 1e9;
         for (const o of this.players) if (o.team !== p.team && !o.off) op = Math.min(op, hyp(o.x - q.x, o.y - q.y));
         const offPen = (!this.noOffside && this.offsideCheck(p, q)) ? -3.0 : 0;
-        const score = dot * 5.2 + Math.min(op, 10) * 0.18 - dist * 0.045 + offPen;
+        const score = dot * 5.8 + Math.min(op, 10) * 0.16 - dist * 0.04 + offPen;
         if (score > bestScore) { bestScore = score; best = q; }
       }
       return best;
     }
 
-    // Helper: if user taps Pass/Shoot/Through when ball is loose within 1.8m of controlled player, claim & execute!
+    // Helper: if user taps Pass/Shoot/Through/Lob when ball is loose within 3.2m of controlled player, claim & execute!
     claimNearbyForAction() {
       const p = this.userPlayer();
       const b = this.ball;
       if (!p || p.off || p.stun > 0 || p.fall > 0) return null;
       if (b.owner === p) return p;
-      if (!b.owner && b.z < 1.65 && hyp(p.x - b.x, p.y - b.y) < 1.95) {
+      if (!b.owner && b.z < 2.4 && hyp(p.x - b.x, p.y - b.y) < 3.2) {
         b.owner = p;
         return p;
       }

@@ -1244,18 +1244,37 @@
       return;
     }
 
-    // 1. Instant Replay Camera (dramatic behind-the-goal / reverse broadcast angle!)
+    // 0. Pre-Match Cinematic Stadium Entrance Sweep (before opening kickoff whistle!)
+    if (m.state === 'kickoff' && m.clock < 0.05 && m.half === 1 && m.score[0] === 0 && m.score[1] === 0 && m.stateTimer > 0.15) {
+      const t = Math.max(0, Math.min(1, 1 - m.stateTimer / 1.6));
+      const ang = -1.25 + t * 1.15;
+      const rad = 54 - t * 16;
+      camera.up.set(0, 1, 0);
+      if (Math.abs(camera.fov - 38) > 0.1) { camera.fov = 38; camera.updateProjectionMatrix(); }
+      camera.position.set(Math.sin(ang) * rad, 24 - t * 10, -Math.cos(ang) * rad);
+      camera.lookAt(new T.Vector3(0, 1.5, 0));
+      camera.updateMatrixWorld(true);
+      return;
+    }
+
+    // 1. Multi-Angle Cinematic Instant Replay (3 Broadcast Angles: Striker Follow -> Behind-Net Goal Cam -> Sweeping Hero Arc!)
     if (replayActive) {
       camera.up.set(0, 1, 0);
-      if (Math.abs(camera.fov - 36) > 0.1) { camera.fov = 36; camera.updateProjectionMatrix(); }
+      const prog = replayBuf.length > 1 ? (replayIdx / (replayBuf.length - 1)) : 0;
       const sgn = Math.sign(replayGoalPos.x || 1);
-      if (replayAngle === 0) {
-        camPos.set(sgn * (F.HL - 24), 7.5, -by * 0.4 + 14);
+      if (prog < 0.36) {
+        if (Math.abs(camera.fov - 34) > 0.1) { camera.fov = 34; camera.updateProjectionMatrix(); }
+        camPos.set(bx - sgn * 14, 4.2, -by - 8.5 + prog * 18);
+      } else if (prog < 0.70) {
+        if (Math.abs(camera.fov - 38) > 0.1) { camera.fov = 38; camera.updateProjectionMatrix(); }
+        camPos.set(sgn * (F.HL + 5.8), 2.4, sgn * 4.8);
       } else {
-        camPos.set(sgn * (F.HL + 10), 4.6, sgn * 8.5);
+        if (Math.abs(camera.fov - 32) > 0.1) { camera.fov = 32; camera.updateProjectionMatrix(); }
+        const orb = (prog - 0.70) * 6.5;
+        camPos.set(bx + Math.cos(orb) * 11, 3.8, -by + Math.sin(orb) * 11);
       }
       camera.position.copy(camPos);
-      camLook.set(bx, Math.max(0.5, bz), -by);
+      camLook.set(bx, Math.max(0.6, bz), -by);
       camera.lookAt(camLook);
       camera.updateMatrixWorld(true);
       return;

@@ -868,19 +868,36 @@
     { id: 'TACTICAL TOP', top: true, height: 88, fov: 46 }
   ];
 
-  // Instant Replay Ring Buffer (stores 240 snapshots = 4.0 seconds of 60Hz action!)
+  // Instant Replay Ring Buffer (stores 240 snapshots = 4.0 seconds of 60Hz action, isolated per matchId #21!)
   const REPLAY_LEN = 240;
   const replayBuf = [];
-  let replayActive = false, replayIdx = 0, replaySpeed = 0.62, replayGoalPos = { x: 52.5, y: 0 }, replayAngle = 0;
+  let replayActive = false, replayIdx = 0, replaySpeed = 0.62, replayGoalPos = { x: 52.5, y: 0 }, replayAngle = 0, lastReplayMatchId = -1;
 
   function recordReplayFrame(m) {
-    if (replayActive || !m || (m.state !== 'play' && m.state !== 'shootout')) return;
-    const pSnap = new Float32Array(m.players.length * 6);
+    if (!m) return;
+    if (m.matchId !== lastReplayMatchId) {
+      lastReplayMatchId = m.matchId;
+      replayBuf.length = 0;
+      replayActive = false;
+    }
+    if (replayActive || (m.state !== 'play' && m.state !== 'shootout')) return;
+    const pSnap = new Float32Array(m.players.length * 7);
     for (let i = 0; i < m.players.length; i++) {
-      const p = m.players[i], o = i * 6;
+      const p = m.players[i], o = i * 7;
       pSnap[o] = p.x; pSnap[o + 1] = p.y; pSnap[o + 2] = p.z || 0;
       pSnap[o + 3] = p.facing; pSnap[o + 4] = Math.hypot(p.vx, p.vy);
-      pSnap[o + 5] = p.dive > 0 ? (10 + (p.diveSide > 0 ? 1 : 0)) : p.slide > 0 ? 5 : p.headerAnim > 0 ? 4 : p.kickAnim > 0 ? (p.kickKind === 'shot' ? 1 : 2) : p.fall > 0 ? 6 : 0;
+      let code = 0, prog = 0.5;
+      if (p.dive > 0) { code = 10 + (p.diveSide > 0 ? 1 : 0); prog = 1 - p.dive / 0.62; }
+      else if (p.slide > 0) { code = 5; prog = 1 - p.slide / 0.52; }
+      else if (p.headerAnim > 0) { code = 4; prog = 1 - p.headerAnim / 0.42; }
+      else if (p.throwAnim > 0) { code = 7; prog = 1 - p.throwAnim / 0.60; }
+      else if (p.kickAnim > 0) {
+        const dur = p.kickKind === 'shot' ? 0.38 : 0.32;
+        code = p.kickKind === 'shot' ? 1 : p.kickKind === 'cross' ? 3 : p.kickKind === 'throw' ? 7 : 2;
+        prog = 1 - p.kickAnim / dur;
+      } else if (p.fall > 0) { code = 6; prog = 1 - p.fall / 0.95; }
+      pSnap[o + 5] = code;
+      pSnap[o + 6] = Math.max(0, Math.min(1, prog));
     }
     const b = m.ball;
     replayBuf.push({
@@ -1162,7 +1179,8 @@
   function project(x, y, z) {
     if (!camera || !ready) return null;
     _pv.set(x, y, z).project(camera);
-    return { x: (_pv.x * 0.5 + 0.5) * W, y: (-_pv.y * 0.5 + 0.5) * H, visible: _pv.z < 1 && _pv.z > -1 };
+    const vis = _pv.z > -1 && _pv.z < 1 && _pv.x >= -1 && _pv.x <= 1 && _pv.y >= -1 && _pv.y <= 1;
+    return { x: (_pv.x * 0.5 + 0.5) * W, y: (-_pv.y * 0.5 + 0.5) * H, visible: vis };
   }
 
   function angleLerp(a, b, k) {
@@ -1388,6 +1406,11 @@
       camera.aspect = W / H;
       camera.updateProjectionMatrix();
     }
+    if (m.matchId !== lastReplayMatchId) {
+      lastReplayMatchId = m.matchId;
+      replayBuf.length = 0;
+      replayActive = false;
+    }
     const key = m.teamA + ':' + m.teamB + ':' + m.stadium + ':' + (m.ballStyle || 0) + ':' + (m.subsUsed ? m.subsUsed.join(',') : '0,0');
     if (builtKey !== key || !players3.length) buildScene(m);
 
@@ -1405,7 +1428,7 @@
       for (let i = 0; i < m.players.length; i++) {
         const mdl = players3[i], p = m.players[i];
         if (!mdl) continue;
-        const o = i * 6;
+        const o = i * 7;
         const rx = lerp(f0.p[o], f1.p[o], frac);
         const ry = lerp(f0.p[o + 1], f1.p[o + 1], frac);
         const rz = lerp(f0.p[o + 2], f1.p[o + 2], frac);
@@ -1417,13 +1440,16 @@
         mdl.userData.heading = hd;
         mdl.rotation.y = hd + mdl.userData.faceOffset;
         const code = f0.p[o + 5];
+        const prog = lerp(f0.p[o + 6], f1.p[o + 6], frac);
         const rk = { speed: f0.p[o + 4], dt: dt * replaySpeed };
-        if (code >= 10) { rk.action = 'dive'; rk.t = 0.65; rk.dir = code === 11 ? 1 : -1; rk.high = 0.7; }
-        else if (code === 1) { rk.action = 'kick'; rk.t = 0.55; }
-        else if (code === 2) { rk.action = 'pass'; rk.t = 0.55; }
-        else if (code === 4) { rk.action = 'header'; rk.t = 0.55; }
-        else if (code === 5) { rk.action = 'slide'; rk.t = 0.5; }
-        else if (code === 6) { rk.action = 'fall'; rk.t = 0.5; }
+        if (code >= 10) { rk.action = 'dive'; rk.t = prog; rk.dir = code === 11 ? 1 : -1; rk.high = 0.7; }
+        else if (code === 1) { rk.action = 'kick'; rk.t = prog; }
+        else if (code === 2) { rk.action = 'pass'; rk.t = prog; }
+        else if (code === 3) { rk.action = 'chip'; rk.t = prog; }
+        else if (code === 4) { rk.action = 'header'; rk.t = prog; }
+        else if (code === 5) { rk.action = 'slide'; rk.t = prog; }
+        else if (code === 6) { rk.action = 'fall'; rk.t = prog; }
+        else if (code === 7) { rk.action = 'throw'; rk.t = prog; }
         mdl.userData.body.apply(dt * replaySpeed, rk);
       }
       ballMesh.position.set(bx, Math.max(F.ballR, bz), -by);

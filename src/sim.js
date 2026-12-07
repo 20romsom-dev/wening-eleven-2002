@@ -323,6 +323,9 @@
       this.wallPlayers = [];
       this.pso = null;
       this.dt = 1 / 60;
+      this.matchId = (Match._seq = (Match._seq || 0) + 1);
+      this.restartId = 0;
+      this.pendingAdv = null;
 
       this.buildTeams();
       this.resetPositions(0, true);
@@ -554,15 +557,17 @@
       const baseMins = this.extraTime ? (this.half === 3 ? 90 : 105) : (this.half === 1 ? 0 : 45);
       const spanMins = this.extraTime ? 15 : 45;
       const spanSec = this.extraTime ? (this.halfSeconds * 0.34) : this.halfSeconds;
-      const rawMin = (this.clock / Math.max(1, spanSec)) * spanMins;
+      const totalSec = Math.max(0, Math.floor((this.clock / Math.max(1, spanSec)) * spanMins * 60));
+      const capSec = spanMins * 60;
       const capMin = baseMins + spanMins;
-      if (baseMins + rawMin > capMin) {
-        const extra = Math.floor(baseMins + rawMin - capMin);
-        const sec = Math.floor(((baseMins + rawMin) % 1) * 60);
-        return capMin + ':00 +' + Math.max(1, extra) + ':' + (sec < 10 ? '0' : '') + sec;
+      if (totalSec >= capSec) {
+        const extraSec = totalSec - capSec;
+        const em = Math.floor(extraSec / 60);
+        const es = extraSec % 60;
+        return capMin + ':00 +' + em + ':' + (es < 10 ? '0' : '') + es;
       }
-      const min = Math.floor(baseMins + rawMin);
-      const sec = Math.floor(((baseMins + rawMin) % 1) * 60);
+      const min = baseMins + Math.floor(totalSec / 60);
+      const sec = totalSec % 60;
       return (min < 10 ? '0' : '') + min + ':' + (sec < 10 ? '0' : '') + sec;
     }
 
@@ -649,13 +654,22 @@
         // Interactive user aiming during set-pieces!
         const ri = this.restartInfo;
         if (this.state === 'restart' && ri && ri.taker) {
-          if (input && input.active && hyp(input.x, input.y) > 0.22 && (ri.team === this.userTeam || (ri.kind === 'penalty' && ri.team !== this.userTeam))) {
-            ri.aimX = input.x; ri.aimY = input.y;
-            if (ri.team === this.userTeam && ri.kind !== 'penalty') {
-              ri.taker.facing = Math.atan2(input.y, input.x);
+          if (ri.kind === 'penalty' && ri.team !== this.userTeam) {
+            if (input && input.active && Math.abs(input.y) > 0.22) {
+              ri.aimX = input.x; ri.aimY = input.y;
+              ri.userGkDive = Math.sign(input.y);
+            } else if (input && !input.active && ri.userGkDive == null) {
+              ri.userGkDive = 0;
             }
+          } else if (input && input.active && hyp(input.x, input.y) > 0.22 && ri.team === this.userTeam) {
+            ri.aimX = input.x; ri.aimY = input.y;
+            if (ri.kind !== 'penalty') ri.taker.facing = Math.atan2(input.y, input.x);
           }
-          // Allow user to trigger set piece early once players settled (after 0.55s), or auto-fire on timer expiry
+          // Protect user who is actively charging a set-piece button (up to +1.8s grace) so it never auto-fires mid-charge!
+          if (ri.team === this.userTeam && input && input.charging && this.stateTimer <= 0.12 && (ri.grace || 0) < 1.8) {
+            ri.grace = (ri.grace || 0) + dt;
+            this.stateTimer = 0.12;
+          }
           if (this.stateTimer <= 0) {
             this.executeRestart(ri, null);
           }
@@ -682,9 +696,28 @@
       if (this.ball.owner) this.possessionTicks[this.ball.owner.team] += dt;
       this.passAge += dt;
 
+      // Law 5: Monitor pending Advantage — if fouled team loses ball within 2.2s, pull play back for original foul!
+      if (this.pendingAdv) {
+        this.pendingAdv.timer -= dt;
+        if (this.ball.owner && this.ball.owner.team !== this.pendingAdv.team) {
+          const adv = this.pendingAdv; this.pendingAdv = null;
+          this.emitWhistle('foul');
+          if (adv.inBox) {
+            this.setRestart('penalty', adv.team, adv.penX, 0);
+            this.pushEvent('PENALTY  ' + this.teams[adv.team].abbr, 'big');
+          } else {
+            this.setRestart('freekick', adv.team, adv.x, adv.y, false);
+            this.pushEvent('FREE KICK  ' + this.teams[adv.team].abbr, 'restart');
+          }
+          return;
+        }
+        if (this.pendingAdv.timer <= 0) this.pendingAdv = null;
+      }
+
       this.processKick(dt);
       this.updatePlayers(dt, input);
       this.updateBall(dt);
+      this.resolveTackles(dt);
       this.updateOfficials(dt);
       this.checkRules();
 
@@ -971,14 +1004,14 @@
           return;
         }
       }
-      // Driven/curled aerial corner into the danger zone (6-13m from goal line)
-      let tx = d * (F.HL - (8.0 + (1 - pw) * 4.5));
+      // Driven/curled aerial corner into the danger zone (6-13m from goal line) in local attacking coordinates!
+      let depthFromGoal = 8.0 + (1 - pw) * 4.5;
       let ty = rnd(-4.2, 4.2);
       if (ax != null && ay != null) {
-        const xA = d * (F.HL - 15), xB = d * (F.HL - 4.5);
-        tx = clamp(d * (F.HL - 9.0) + ax * 4.5, Math.min(xA, xB), Math.max(xA, xB));
+        depthFromGoal = clamp(9.0 - (ax * d) * 4.5, 4.5, 15.0);
         ty = clamp(ay * 7.5, -8.5, 8.5);
       }
+      let tx = d * (F.HL - depthFromGoal);
       let target = null, td = 1e9;
       for (const q of this.players) {
         if (q.team !== p.team || q === p || q.isGK || q.off) continue;
@@ -1568,7 +1601,7 @@
       return best;
     }
 
-    // Schedule a kick with windup, optional Magnus spin & offside snapshot
+    // Schedule a kick with windup, optional Magnus spin & offside snapshot at contact!
     kick(p, vx, vy, vz, opts) {
       opts = opts || {};
       p.kickAnim = opts.kind === 'shot' ? 0.38 : 0.32;
@@ -1580,10 +1613,10 @@
         spinZ: opts.spinZ || 0,
         spinTop: opts.spinTop || 0,
         z: opts.z == null ? F.ballR : opts.z,
+        keepBallPos: !!opts.keepBallPos,
+        noOffside: !!this.noOffside,
         lastPasser: opts.lastPasser || null,
         passTarget: opts.passTarget || null,
-        offside: opts.offside || null,
-        offsideTeamList: opts.offsideTeamList || null,
         backpassTeam: opts.backpassTeam != null ? opts.backpassTeam : null
       };
       this.noOffside = false;
@@ -1600,8 +1633,10 @@
       const p = pk.p, b = this.ball;
       if (this.state !== 'play' || p.stun > 0 || p.fall > 0) return;
       b.owner = null;
-      b.x = p.x + Math.cos(p.facing) * 0.50;
-      b.y = p.y + Math.sin(p.facing) * 0.50;
+      if (!pk.keepBallPos) {
+        b.x = p.x + Math.cos(p.facing) * 0.50;
+        b.y = p.y + Math.sin(p.facing) * 0.50;
+      }
       if (p.kickKind === 'throw') {
         b.y = clamp(b.y, -F.HW + 0.35, F.HW - 0.35);
         b.x = clamp(b.x, -F.HL + 0.35, F.HL - 0.35);
@@ -1612,13 +1647,17 @@
       b.spinTop = pk.spinTop || 0;
       b.lastTouch = p;
       b.lastTouchHow = p.kickKind === 'throw' ? 'hand' : p.kickKind === 'header' ? 'head' : 'foot';
-      this.looseCooldown = 0.06;
+      this.looseCooldown = 0.04;
       this.lastPasser = pk.lastPasser;
       this.passTarget = pk.passTarget;
       this.passAge = 0;
       this.intentionalBackpass = pk.backpassTeam;
-      this.offsideFlag = pk.offside || null;
-      this.offsideTeamList = pk.offsideTeamList || null;
+      // Law 11 (#14): Compute offside at the EXACT moment of kick contact!
+      const prevNoOff = this.noOffside;
+      this.noOffside = pk.noOffside;
+      this.offsideFlag = (!pk.noOffside && pk.passTarget) ? this.offsideCheck(p, pk.passTarget) : null;
+      this.offsideTeamList = pk.noOffside ? null : this.snapshotOffsidePlayers(p);
+      this.noOffside = prevNoOff;
     }
 
     // Law 11: Offside check (opponent half + ahead of ball + beyond 2nd-last opponent including GK)
@@ -1647,17 +1686,16 @@
 
     // Accurate iterative pass physics solving grass/air drag so passes arrive cleanly on target!
     computePassSpeed(dist, w, lofted) {
-      // With rolling drag ~0.34/s + linear 0.40, launch speed v0 ≈ 4.8 + dist * 0.56 arrives with crisp control speed
       const base = lofted ? (8.0 + dist * 0.36) : (4.8 + dist * 0.56);
       return clamp(base * (0.86 + 0.28 * w), 7.0, 24.5);
     }
 
-    pass(from, to, err, through, weight) {
-      const w = clamp(weight == null ? 0.70 : weight, 0.3, 1);
+    pass(from, to, err, through, weight, forceLoft) {
+      const w = clamp(weight == null ? 0.70 : weight, 0.25, 1);
       const dirT = this.dir[from.team];
       let tx = to.x, ty = to.y, speed = 13;
       const rawDist = hyp(to.x - from.x, to.y - from.y);
-      const lofted = rawDist > 26;
+      const lofted = !!forceLoft; // #5: Ground passes stay strictly on the ground at ANY distance!
       for (let k = 0; k < 3; k++) {
         const dd = hyp(tx - from.x, ty - from.y) || 1;
         speed = this.computePassSpeed(dd, w, lofted);
@@ -1677,9 +1715,7 @@
         z: F.ballR,
         lastPasser: from,
         passTarget: to,
-        backpassTeam: isBackpass ? from.team : null,
-        offside: this.noOffside ? null : this.offsideCheck(from, to),
-        offsideTeamList: this.snapshotOffsidePlayers(from)
+        backpassTeam: isBackpass ? from.team : null
       });
     }
 
@@ -1688,11 +1724,10 @@
       ty = clamp(ty, -F.HW + 1.0, F.HW - 1.0);
       const dx = tx - p.x, dy = ty - p.y;
       const dist = hyp(dx, dy) || 1;
-      const w = clamp(weight == null ? 0.7 : weight, 0.3, 1);
+      const w = clamp(weight == null ? 0.7 : weight, 0.25, 1);
       const ang = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.04;
       const speed = this.computePassSpeed(dist, w, !!loft);
       p.facing = ang;
-      // Assign nearest teammate to attack that space!
       let runner = null, rd = 1e9;
       for (const q of this.players) {
         if (q.team !== p.team || q === p || q.isGK || q.off) continue;
@@ -1700,14 +1735,13 @@
         if (dd < rd) { rd = dd; runner = q; }
       }
       this.passesAttempted[p.team]++;
-      this.kick(p, Math.cos(ang) * speed, Math.sin(ang) * speed, loft ? clamp(dist * 0.24, 4.5, 8.5) : (through ? 1.1 : 0), {
+      this.kick(p, Math.cos(ang) * speed, Math.sin(ang) * speed, loft ? clamp(dist * 0.24, 4.5, 8.5) : 0, {
         kind: loft ? 'cross' : 'pass',
+        delay: 0.015,
         z: F.ballR,
         lastPasser: p,
         passTarget: runner,
-        backpassTeam: (!p.isGK && !loft) ? p.team : null,
-        offside: (runner && !this.noOffside) ? this.offsideCheck(p, runner) : null,
-        offsideTeamList: this.snapshotOffsidePlayers(p)
+        backpassTeam: (!p.isGK && !loft) ? p.team : null
       });
     }
 
@@ -1827,11 +1861,13 @@
         p.x += (tx - p.x) * Math.min(1, dt * 2.4);
         p.facing = d > 0 ? 0 : Math.PI;
 
-        // Law 12: 6-second violation check (if somehow held > 6.0s -> Indirect Free Kick!)
-        if (p.holdTimer > 6.0) {
+        // Current IFAB Law 12 (#18): 8-second GK hold violation -> Corner Kick to opponents!
+        if (p.holdTimer > 8.0) {
           b.owner = null; p.holdTimer = 0; p.holdBall = 0; this.gkHoldTeam = -1;
-          this.setRestart('freekick', 1 - p.team, gx + d * 14, clamp(p.y, -8, 8), true);
-          this.pushEvent('GK 6s VIOLATION (INDIRECT FK)', 'restart');
+          const opp = 1 - p.team;
+          this.corners[opp]++;
+          this.setRestart('corner', opp, Math.sign(gx) * (F.HL - 0.55), p.y >= 0 ? F.HW - 0.55 : -F.HW + 0.55, false);
+          this.pushEvent('GK 8s VIOLATION (CORNER)', 'restart');
           return;
         }
 
@@ -2032,17 +2068,17 @@
         b.spinTop *= Math.exp(-0.55 * dt);
       }
 
-      b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
-
-      if (b.z > F.ballR + 0.001) {
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (prevZ > F.ballR + 0.001 || b.vz > 0) {
         b.vz -= 9.81 * dt;
+        b.z += b.vz * dt;
         if (b.z <= F.ballR) {
           b.z = F.ballR;
           const wet = STADIUMS[this.stadium] && STADIUMS[this.stadium].weather === 'rain';
-          if (b.vz < -1.15) {
-            b.vz = -b.vz * (wet ? 0.44 : 0.52);
-            b.vx *= wet ? 0.91 : 0.84;
-            b.vy *= wet ? 0.91 : 0.84;
+          if (b.vz < -1.0) {
+            b.vz = -b.vz * (wet ? 0.46 : 0.56);
+            b.vx *= wet ? 0.90 : 0.85;
+            b.vy *= wet ? 0.90 : 0.85;
           } else {
             b.vz = 0;
           }
@@ -2152,8 +2188,8 @@
           if (d < reach && d < bd) { bd = d; best = p; }
         }
         if (best) {
-          // Law 8/13/14/15/16/17: Taker of a restart cannot touch the ball a second time before another player!
-          if (this.restartUntouched && this.restartUntouched.taker === best && this.passAge > 0.18) {
+          // Law 8/13/14/15/16/17 (#15): Taker of a restart cannot touch the ball a second time before another player!
+          if (this.restartUntouched && this.restartUntouched.taker === best && this.passAge > 0.02) {
             this.restartUntouched = null;
             this.setRestart('freekick', 1 - best.team, clamp(best.x, -F.HL + 4, F.HL - 4), clamp(best.y, -F.HW + 2, F.HW - 2), true);
             this.pushEvent('DOUBLE TOUCH (INDIRECT FK)', 'restart');
@@ -2231,8 +2267,11 @@
           }
         }
       }
+    }
 
-      // ---- Standing Tackle & Sliding Tackle Resolution (Loose Ball + Carrier!) ----
+    // #1: Standing & Sliding Tackle Resolution runs EVERY tick (whether ball is owned OR loose!)
+    resolveTackles(dt) {
+      const b = this.ball;
       // 1. Sliding tackle sweeping a loose ball!
       if (!b.owner && b.z < 0.75) {
         for (const p of this.players) {
@@ -2261,7 +2300,6 @@
             const d = hyp(p.x - o.x, p.y - o.y);
             if (d < reach) {
               p.tackleDone = true;
-              // Angle check: did tackler come through the back of the carrier, or win the ball cleanly in front?
               const ballPosX = o.x + Math.cos(o.facing) * 0.52;
               const ballPosY = o.y + Math.sin(o.facing) * 0.52;
               const dBall = hyp(p.x - ballPosX, p.y - ballPosY);
@@ -2272,22 +2310,21 @@
               if (Math.random() < foulChance) {
                 this.fouls[p.team]++;
                 this.stoppage += 2.5;
-                // Law 5 & Law 12: Advantage rule!
-                if (this.advCooldown <= 0 && !isSlide) {
-                  const mate = this.players.find(q => q.team === o.team && q !== o && !q.isGK && !q.off && hyp(q.x - b.x, q.y - b.y) < 10);
+                const dOff = this.dir[p.team];
+                const ownGoalX = -dOff * F.HL;
+                const inBox = Math.abs(o.x - ownGoalX) < F.penDepth && Math.abs(o.y) < F.penHalf;
+                // Law 5 (#16): Play Advantage without altering ball trajectory; pull back if fouled team loses ball within 2.2s!
+                if (this.advCooldown <= 0 && !isSlide && !inBox) {
+                  const mate = this.players.find(q => q.team === o.team && q !== o && !q.isGK && !q.off && hyp(q.x - b.x, q.y - b.y) < 11);
                   if (mate) {
-                    const mateD = hyp(mate.x - b.x, mate.y - b.y);
-                    const oppNear = this.players.some(q => q.team !== o.team && !q.off && hyp(q.x - b.x, q.y - b.y) < mateD - 0.5);
-                    if (!oppNear) {
-                      this.advCooldown = 5;
-                      o.stun = 0.30; p.kickCool = 0.9; p.stun = 0.35;
-                      b.owner = null; b.lastTouch = mate;
-                      const ang = Math.atan2(mate.y - b.y, mate.x - b.x);
-                      b.vx = Math.cos(ang) * 5.2; b.vy = Math.sin(ang) * 5.2; b.z = F.ballR;
-                      this.looseCooldown = 0.08;
-                      this.pushEvent('ADVANTAGE  ' + this.teams[o.team].abbr, 'info');
-                      return;
-                    }
+                    this.advCooldown = 5;
+                    p.kickCool = 0.85; p.stun = 0.35;
+                    this.pendingAdv = {
+                      team: o.team, x: clamp(o.x, -F.HL + 4, F.HL - 4), y: clamp(o.y, -F.HW + 2, F.HW - 2),
+                      inBox: false, penX: ownGoalX + dOff * F.penSpot, timer: 2.2
+                    };
+                    this.pushEvent('ADVANTAGE  ' + this.teams[o.team].abbr, 'info');
+                    return;
                   }
                 }
                 o.stun = 0.85; o.fall = 0.95; // Fouled player tumbles to the turf!
@@ -2319,9 +2356,6 @@
                   }
                 }
 
-                const dOff = this.dir[p.team];
-                const ownGoalX = -dOff * F.HL;
-                const inBox = Math.abs(o.x - ownGoalX) < F.penDepth && Math.abs(o.y) < F.penHalf;
                 this.emitWhistle('foul');
                 if (inBox) {
                   this.setRestart('penalty', o.team, ownGoalX + dOff * F.penSpot, 0);
@@ -2387,46 +2421,51 @@
       return true;
     }
 
-    // Law 1: 3D Goalposts (`y = ±3.66, z ∈ [0, 2.44]`) & Crossbar (`z = 2.44, y ∈ [-3.66, 3.66]`)
+    // Law 1 (#11): Continuous Swept 3D Goalpost & Crossbar Cylindrical Collision (zero tunneling at 33+ m/s!)
     checkGoalFrameCollision(prevX, prevY, prevZ) {
       const b = this.ball;
+      const hitR = F.ballR + F.postR;
+      const sx = b.x - prevX, sy = b.y - prevY, sz = b.z - prevZ;
       for (const sgn of [-1, 1]) {
         const gx = sgn * F.HL;
-        if ((prevX - gx) * (b.x - gx) <= 0 || Math.abs(b.x - gx) < F.ballR + F.postR) {
-          // Crossbar check
-          if (Math.abs(b.y) <= F.goalHalf + F.ballR) {
-            const dz = b.z - F.goalH, dx = b.x - gx;
-            const dBar = hyp(dx, dz);
-            if (dBar < F.ballR + F.postR && dBar > 1e-4) {
-              const nx = dx / dBar, nz = dz / dBar;
-              const vn = b.vx * nx + b.vz * nz;
+        if (Math.min(prevX, b.x) > gx + hitR || Math.max(prevX, b.x) < gx - hitR) continue;
+        const l2xy = sx * sx + sy * sy;
+        for (const py of [-F.goalHalf, F.goalHalf]) {
+          const t = l2xy > 1e-6 ? clamp(((gx - prevX) * sx + (py - prevY) * sy) / l2xy, 0, 1) : 1;
+          const cx = prevX + sx * t, cy = prevY + sy * t, cz = prevZ + sz * t;
+          if (cz <= F.goalH + F.ballR) {
+            const dx = cx - gx, dy = cy - py, dp = hyp(dx, dy);
+            if (dp < hitR) {
+              const nx = dp > 1e-4 ? dx / dp : -sgn, ny = dp > 1e-4 ? dy / dp : 0;
+              const vn = b.vx * nx + b.vy * ny;
               if (vn < 0) {
                 b.vx -= 1.72 * vn * nx;
-                b.vz -= 1.72 * vn * nz;
-                b.x = gx + nx * (F.ballR + F.postR + 0.01);
-                b.z = F.goalH + nz * (F.ballR + F.postR + 0.01);
-                this.pushEvent('CROSSBAR!', 'post');
+                b.vy -= 1.72 * vn * ny;
+                b.x = gx + nx * (hitR + 0.02);
+                b.y = py + ny * (hitR + 0.02);
+                b.z = cz;
+                this.pushEvent('POST!', 'post');
                 return;
               }
             }
           }
-          // Left & Right Upright Posts check
-          if (b.z <= F.goalH + F.ballR) {
-            for (const py of [-F.goalHalf, F.goalHalf]) {
-              const dx = b.x - gx, dy = b.y - py;
-              const dPost = hyp(dx, dy);
-              if (dPost < F.ballR + F.postR && dPost > 1e-4) {
-                const nx = dx / dPost, ny = dy / dPost;
-                const vn = b.vx * nx + b.vy * ny;
-                if (vn < 0) {
-                  b.vx -= 1.72 * vn * nx;
-                  b.vy -= 1.72 * vn * ny;
-                  b.x = gx + nx * (F.ballR + F.postR + 0.01);
-                  b.y = py + ny * (F.ballR + F.postR + 0.01);
-                  this.pushEvent('POST!', 'post');
-                  return;
-                }
-              }
+        }
+        const l2xz = sx * sx + sz * sz;
+        const tb = l2xz > 1e-6 ? clamp(((gx - prevX) * sx + (F.goalH - prevZ) * sz) / l2xz, 0, 1) : 1;
+        const bx2 = prevX + sx * tb, by2 = prevY + sy * tb, bz2 = prevZ + sz * tb;
+        if (Math.abs(by2) <= F.goalHalf + F.ballR) {
+          const dx = bx2 - gx, dz = bz2 - F.goalH, dBar = hyp(dx, dz);
+          if (dBar < hitR) {
+            const nx = dBar > 1e-4 ? dx / dBar : -sgn, nz = dBar > 1e-4 ? dz / dBar : 1;
+            const vn = b.vx * nx + b.vz * nz;
+            if (vn < 0) {
+              b.vx -= 1.72 * vn * nx;
+              b.vz -= 1.72 * vn * nz;
+              b.x = gx + nx * (hitR + 0.02);
+              b.y = by2;
+              b.z = F.goalH + nz * (hitR + 0.02);
+              this.pushEvent('CROSSBAR!', 'post');
+              return;
             }
           }
         }
@@ -2529,6 +2568,7 @@
       this.offsideFlag = null; this.offsideTeamList = null;
       this.intentionalBackpass = null;
       this.state = 'restart';
+      this.restartId = (this.restartId || 0) + 1;
       this.stateTimer = (team === this.userTeam) ? 3.8 : (kind === 'penalty' ? 2.1 : kind === 'freekick' ? 1.8 : 1.5);
       this.restartInfo = { kind, team, x, y, indirect: !!indirect, taker: null, aimX: null, aimY: null };
       this.noOffside = (kind === 'throwin' || kind === 'corner' || kind === 'goalkick' || kind === 'penalty');
@@ -2746,6 +2786,7 @@
       }
       p.facing = Math.atan2(ty, gx - p.x);
       this.shoot(p, { x: gx, y: ty }, w, targetZ, 0, 0.5);
+      if (this.pending) this.pending.keepBallPos = true; // #12: Launch from exact penalty spot, never 1.64m behind!
       this.restartUntouched = { taker: p, kind: 'penalty', directGoalAllowed: true };
 
       const gk = this.players.find(q => q.team !== p.team && q.isGK && !q.off);
@@ -2937,7 +2978,7 @@
       return best;
     }
 
-    // Helper: if user taps Pass/Shoot/Through/Lob when ANY user teammate owns the ball or ball is loose within 3.4m, claim & execute!
+    // #2: Read-only lookup of user player eligible to execute an attack action (NEVER steals mid-air balls or mutates b.owner!)
     claimNearbyForAction() {
       const b = this.ball;
       if (b.owner && b.owner.team === this.userTeam && !b.owner.off && b.owner.stun <= 0 && b.owner.fall <= 0) {
@@ -2945,9 +2986,8 @@
         return b.owner;
       }
       const p = this.userPlayer();
-      if (!p || p.off || p.stun > 0 || p.fall > 0) return null;
-      if (!b.owner && b.z < 2.4 && hyp(p.x - b.x, p.y - b.y) < 3.4) {
-        b.owner = p;
+      if (!p || p.off || p.stun > 0 || p.fall > 0 || p.kickCool > 0) return null;
+      if (!b.owner && b.z < 1.25 && hyp(b.vx, b.vy) < 14 && hyp(p.x - b.x, p.y - b.y) < 1.85) {
         return p;
       }
       return null;
@@ -2963,29 +3003,19 @@
       if (ax != null && ay != null && hyp(ax, ay) > 0.20) {
         const best = this.findPassMateInCone(p, ax, ay, 46, pw);
         if (best) {
-          this.pass(p, best, 0.03, false, pw);
+          this.pass(p, best, 0.03, false, pw, false);
           return true;
         }
-        // Fallback: ALWAYS pick closest teammate in the stick's half-plane so pass reaches a teammate!
+        // #4: If no teammate lies within the forward cone around the stick, play FREE pass strictly in stick direction (NEVER backwards!)
         const l = hyp(ax, ay) || 1;
         const ux = ax / l, uy = ay / l;
-        let alt = null, altSc = -1e9;
-        for (const q of this.players) {
-          if (q.team !== p.team || q === p || q.isGK || q.off) continue;
-          const dx = q.x - p.x, dy = q.y - p.y, dd = hyp(dx, dy) || 1;
-          if (dd > 44) continue;
-          const dot = (dx * ux + dy * uy) / dd;
-          const sc = dot * 4.5 - dd * 0.05;
-          if (sc > altSc) { altSc = sc; alt = q; }
-        }
-        if (alt) {
-          this.pass(p, alt, 0.04, false, pw);
-          return true;
-        }
+        const dist = 9 + pw * 24;
+        this.passInto(p, p.x + ux * dist, p.y + uy * dist, pw, false, false);
+        return true;
       }
 
       const mate = this.bestPass(p, pw > 0.72);
-      if (mate) { this.pass(p, mate, 0.04, false, pw); return true; }
+      if (mate) { this.pass(p, mate, 0.04, false, pw, false); return true; }
       return false;
     }
 
@@ -3056,15 +3086,6 @@
       const gx = d * (F.HL + 0.5);
       const dist = hyp(gx - p.x, p.y);
       const pw = clamp(power == null ? 0.68 : power, 0.22, 1);
-
-      // Own-half emergency clearance if shooting from deep in own half (>60m away)!
-      if (dist > 58) {
-        const l = (ax != null && ay != null && hyp(ax, ay) > 0.2) ? hyp(ax, ay) : 1;
-        const ux = ax != null ? ax / l : d;
-        const uy = ay != null ? ay / l : rnd(-0.25, 0.25);
-        this.passInto(p, p.x + ux * 42, p.y + uy * 24, 0.95, false, true);
-        return true;
-      }
 
       let gkY = 0;
       for (const q of this.players) if (q.team !== p.team && q.isGK && !q.off) gkY = q.y;

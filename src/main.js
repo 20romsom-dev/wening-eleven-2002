@@ -237,14 +237,13 @@
 
   function isUserAttacking(m) {
     if (!m) return false;
-    if (m.state === 'kickoff') return true;
+    if (m.state === 'kickoff') return m.kickoffTeam === m.userTeam;
     if (m.state === 'restart' && m.restartInfo) return m.restartInfo.team === m.userTeam;
     if (m.state === 'shootout' && m.pso) return m.pso.team === m.userTeam;
     if (m.ball.owner && m.ball.owner.team === m.userTeam) return true;
-    // Treat incoming pass to user team or loose ball near user's feet (<3.4m) as attacking!
     if (!m.ball.owner && m.passTarget && m.passTarget.team === m.userTeam && m.passAge < 2.2) return true;
     const up = m.userPlayer();
-    if (!m.ball.owner && up && Math.hypot(up.x - m.ball.x, up.y - m.ball.y) < 3.4 && m.ball.z < 2.4) return true;
+    if (!m.ball.owner && up && Math.hypot(up.x - m.ball.x, up.y - m.ball.y) < 2.0 && m.ball.z < 1.35) return true;
     return false;
   }
 
@@ -253,15 +252,21 @@
     if (!m || !S.ui) return;
     for (const b of S.ui.buttons) if (b.id === id) { b.pressed = 0.22; b.held = true; }
     if (id === 'sprint') { S.ui.sprint = true; return; }
-    if (m.state === 'kickoff' && (id === 'pass' || id === 'through' || id === 'lob' || id === 'shoot')) {
-      m.executeKickoff();
+    // #17: Only trigger kickoff when it is actually the USER team's kickoff!
+    if (m.state === 'kickoff') {
+      if (m.kickoffTeam === m.userTeam && (id === 'pass' || id === 'through' || id === 'lob' || id === 'shoot')) {
+        m.executeKickoff();
+      }
       return;
     }
 
     const attacking = isUserAttacking(m);
     if (attacking) {
       if (id === 'pass' || id === 'shoot' || id === 'through' || id === 'lob') {
-        S.charge = { id, t: nowMs() };
+        // #8 & #9: Lock active charge session to first pressed button + current restartId so second finger NEVER cancels it!
+        if (!S.charge) {
+          S.charge = { id, t: nowMs(), restartId: m.state === 'restart' ? m.restartId : null };
+        }
       }
     } else {
       // Defensive actions trigger IMMEDIATELY on button-down for crisp responsiveness!
@@ -296,18 +301,20 @@
       for (const b of S.ui.buttons) if (b.id === id) { b.held = false; b.pressed = 0; }
       if (id === 'sprint') S.ui.sprint = false;
       if (id === 'pass') S.ui.contain = false;
-      S.ui.chargeRatio = 0;
     }
     if (S.charge && S.charge.id === id) {
+      if (S.ui) S.ui.chargeRatio = 0;
       const held = Math.max(0, (nowMs() - S.charge.t) / 1000);
       const pw = clamp(0.28 + held * 1.10, 0.25, 1.0);
       const sx = S.ui ? S.ui.dirx : 0;
       const sy = S.ui ? S.ui.diry : 0;
+      const chargeRestartId = S.charge.restartId;
       S.charge = null;
       if (m) {
+        // #9: If a set-piece expired while charging, cancel stale charge cleanly instead of firing into open play!
+        if (chargeRestartId != null && (m.state !== 'restart' || m.restartId !== chargeRestartId)) return;
         const fired = executeAttackAction(m, id, pw, sx, sy);
         if (!fired) {
-          // Store in 450ms One-Touch Input Buffer so early taps before receiving a pass fire on first touch!
           S.buffer = { id, pw, sx, sy, expires: nowMs() + 450 };
         }
       }
@@ -1250,7 +1257,7 @@
 
   function frame(ts) {
     const SPEEDS = [0.94, 1.0, 1.12];
-    const rawDt = g.__WE_DT || Math.min(0.05, Math.max(0.001, (ts - S.last) / 1000 || (1 / 60)));
+    const rawDt = g.__WE_DT || Math.min(0.15, Math.max(0.001, (ts - S.last) / 1000 || (1 / 60)));
     const dt = rawDt * (SPEEDS[S.speed] || 1);
     S.last = ts;
     S.t += dt;
@@ -1279,8 +1286,8 @@
       }
 
       if (!inReplay) {
-        // Persistent fixed-step accumulator (`S.acc`) prevents 2x double-step speed spikes & frame judder!
-        S.acc = Math.min(0.10, S.acc + dt);
+        // #19: Persistent fixed-step accumulator keeps match clock accurate even at 10 FPS!
+        S.acc = Math.min(0.18, S.acc + dt);
         const step = 1 / 60;
 
         const mag0 = Math.hypot(S.ui.dirx, S.ui.diry);
@@ -1294,9 +1301,10 @@
         }
         const sprintNow = !!(S.ui.sprint || S.ui.autoSprint);
         const containNow = !!S.ui.contain;
+        const chargingNow = !!S.charge;
 
         while (S.acc >= step) {
-          m.step(step, { active: mag0 > 0.05, x: ix, y: iy, sprint: sprintNow, contain: containNow });
+          m.step(step, { active: mag0 > 0.05, x: ix, y: iy, sprint: sprintNow, contain: containNow, charging: chargingNow });
           if (g.WE_RENDER3D && g.WE_RENDER3D.recordReplayFrame) g.WE_RENDER3D.recordReplayFrame(m);
           S.acc -= step;
 
